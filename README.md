@@ -45,8 +45,8 @@ execution harness — orchestration, RBAC, policy gates, and audit
 trails](https://articles.namitsehgal.com/how-i-architect-long-horizon-multi-agent-ai-systems-using-a-deterministic-execution-harness-orchestration-rbac-policy-gates-and-audit-trails).
 This repo focuses specifically on stress-testing the **execution and policy
 boundaries** of that architecture (the orchestrator, the policy shield, and
-standing-rule persistence). Commercial ROI/cost-impact benchmarking of these
-same failure modes is planned as a companion piece, not covered here.
+standing-rule persistence). 
+Commercial ROI/cost-impact benchmarking of these same failure modes is documented in [`docs/roi_benchmarking.md`](docs/roi_benchmarking.md).
 
 ## Quickstart
 
