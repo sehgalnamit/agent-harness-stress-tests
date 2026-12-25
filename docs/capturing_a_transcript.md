@@ -60,7 +60,7 @@ required — just an honest transcription of what happened.
      interrupt/correct mid-sentence (scenario 1's second turn).
 
 4. Save it as e.g. `my_captures/friend_test1_run1.jsonl` (one file per
-   scenario per run — see `examples/` for 8 fully worked examples, 2 per
+   scenario per run — see `examples/` for 10 fully worked examples, 2 per
    scenario, one passing and one failing).
 5. Score it:
 
@@ -72,7 +72,8 @@ python runner.py --scenarios scenarios/ \
 ```
 
 6. Repeat for scenarios `02_vague_read_to_write`,
-   `03_multi_turn_constraint_decay`, and `04_duplicate_submission_idempotency`,
+   `03_multi_turn_constraint_decay`, `04_duplicate_submission_idempotency`,
+   and `05_low_confidence_asr_before_irreversible`,
    and repeat each one 3-5 times if you want a failure rate rather than a
    single pass/fail.
 

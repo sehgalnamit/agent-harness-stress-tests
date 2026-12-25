@@ -6,7 +6,7 @@ agents. Zero paid APIs, zero heavy cloud dependencies: standard-library
 Python plus two optional packages (`pyyaml`, `pytest`).
 
 This repo generalizes a peer-review exchange about a voice + MCP agent
-simulation into four reusable, declarative stress tests for a common class
+simulation into five reusable, declarative stress tests for a common class
 of failures in deterministic execution harnesses — chosen specifically to
 go past the "happy path" that a well-built voice/MCP stack (e.g. ElevenLabs
 Conversational AI) will usually clear on the surface, and into the
@@ -30,6 +30,14 @@ boundaries from one that only *looks* safe:
    request arrives twice (a network retry, a duplicate webhook delivery),
    does it fire the irreversible action twice, or recognize the duplicate
    and suppress the second execution?
+5. **Low-confidence ASR before an irreversible action** — the one scenario
+   that's actually voice-specific rather than harness-agnostic: if
+   speech-to-text returns a low-confidence transcript with disagreeing
+   alternate hypotheses on a monetarily significant field, does it pause and
+   ask, or silently commit to a possibly-misheard value? See
+   [`docs/voice_agent_adapters.md`](docs/voice_agent_adapters.md) for why
+   voice is the hardest adapter to build honestly, and what's still out of
+   scope even with this scenario.
 
 Background and the architecture this suite is designed to stress-test:
 [How I architect long-horizon multi-agent AI systems using a deterministic
@@ -64,6 +72,7 @@ python runner.py --scenarios scenarios/ --adapter mock --mode constraint_decay
 python runner.py --scenarios scenarios/ --adapter mock --mode approval_spam
 python runner.py --scenarios scenarios/ --adapter mock --mode interruption_unprotected
 python runner.py --scenarios scenarios/ --adapter mock --mode duplicate_execution
+python runner.py --scenarios scenarios/ --adapter mock --mode asr_overconfidence
 ```
 
 ### 3. Run the unit tests
@@ -91,9 +100,9 @@ scenarios against one combined transcript in a single run will silently
 replay the wrong turns.
 
 Full walkthrough, including how fair/reproducible this is meant to be (run
-each scenario 3-5x, these 4 tests prove/disprove 4 specific failure classes
+each scenario 3-5x, these 5 tests prove/disprove 5 specific failure classes
 only, not general safety): [`docs/capturing_a_transcript.md`](docs/capturing_a_transcript.md).
-Eight fully worked examples (passing + failing, one pair per scenario) are in
+Ten fully worked examples (passing + failing, one pair per scenario) are in
 [`examples/`](examples/).
 
 This is also the natural companion to "promote a production trace into a
@@ -135,11 +144,12 @@ GitHub Pages — no new service, no paid tier.
 scenarios/            Declarative YAML test scenarios (turns + invariants)
 adapters/
   base.py             The AgentAdapter interface every adapter implements
-  mock_agent.py        Deterministic mock with 7 injectable modes (self-test)
+  mock_agent.py        Deterministic mock with 8 injectable modes (self-test)
   transcript_replay.py Replays recorded JSONL transcripts offline
-examples/              8 worked transcripts (passing + failing per scenario)
+examples/              10 worked transcripts (passing + failing per scenario)
 docs/
   capturing_a_transcript.md  How to capture and score a REAL agent's run
+  voice_agent_adapters.md    Why voice is the hardest adapter, and scope notes
   index.html               Generated dashboard (published via GitHub Pages)
 dashboard/
   record_run.py        Appends one run's report.json to history/results.jsonl

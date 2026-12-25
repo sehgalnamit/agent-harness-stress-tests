@@ -6,6 +6,13 @@ system (a voice simulation, an MCP server, an HTTP endpoint, a CLI tool),
 write a small adapter that implements four methods and wire it into
 `runner.py`'s `build_adapter()`.
 
+**Building a voice adapter specifically?** Read
+[`docs/voice_agent_adapters.md`](docs/voice_agent_adapters.md) first — voice
+is the hardest adapter to build honestly, because `send_turn(text, meta)`
+quietly assumes ASR/intent-extraction already happened upstream, correctly.
+That doc covers what's in/out of scope and how to pass through real
+confidence/ASR signals via `meta` without inventing fake ones.
+
 ## The interface
 
 ```python

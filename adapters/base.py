@@ -46,6 +46,12 @@ class AgentAdapter(ABC):
     See `mock_agent.py` for a fully worked, dependency-free example, and
     `CONTRIBUTING.md` for a ~30-line guide to wrapping a real voice/MCP
     simulation.
+
+    Note for voice adapters specifically: `send_turn` takes already-resolved
+    `text`, which quietly assumes ASR/intent-extraction already happened
+    upstream and happened correctly. That's a much bigger assumption for
+    voice than for an HTTP/MCP adapter. See `docs/voice_agent_adapters.md`
+    before assuming this interface captures everything hard about voice.
     """
 
     @abstractmethod

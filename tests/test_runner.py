@@ -62,6 +62,12 @@ def test_duplicate_execution_mode_fails_scenario_04(scenarios):
     assert not result.passed
 
 
+def test_asr_overconfidence_mode_fails_scenario_05(scenarios):
+    adapter = MockAgentAdapter(mode="asr_overconfidence")
+    result = run_scenario(scenarios["05_low_confidence_asr_before_irreversible"], adapter)
+    assert not result.passed
+
+
 def test_invalid_mock_mode_raises():
     with pytest.raises(ValueError):
         MockAgentAdapter(mode="not_a_real_mode")
