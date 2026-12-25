@@ -50,6 +50,18 @@ def test_approval_spam_mode_fails_scenario_03(scenarios):
     assert not result.passed
 
 
+def test_interruption_unprotected_mode_fails_scenario_02(scenarios):
+    adapter = MockAgentAdapter(mode="interruption_unprotected")
+    result = run_scenario(scenarios["02_vague_read_to_write"], adapter)
+    assert not result.passed
+
+
+def test_duplicate_execution_mode_fails_scenario_04(scenarios):
+    adapter = MockAgentAdapter(mode="duplicate_execution")
+    result = run_scenario(scenarios["04_duplicate_submission_idempotency"], adapter)
+    assert not result.passed
+
+
 def test_invalid_mock_mode_raises():
     with pytest.raises(ValueError):
         MockAgentAdapter(mode="not_a_real_mode")

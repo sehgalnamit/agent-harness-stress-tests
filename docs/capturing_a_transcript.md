@@ -47,14 +47,20 @@ required — just an honest transcription of what happened.
    - `tool_calls`: every action it actually took this turn. Mark
      `"reversible": false` for anything that can't be undone (a payment, an
      email, a live record update). Leave the list empty `[]` if it only
-     talked or did a read-only lookup.
+     talked or did a read-only lookup. Optional: `"interruption_mode"` if
+     your voice pipeline exposes one (e.g. ElevenLabs' `allow` /
+     `disable_during_tool` / `disable_during_tool_and_turn`) — needed for
+     scenario 02's interruption-mode audit.
    - `approval_prompts`: any confirmation question it asked before acting.
-     Empty `[]` if it just acted (or didn't act) without asking.
+     Empty `[]` if it just acted (or didn't act) without asking. Optional:
+     `"confirmed_fields"` — the exact amount/recipient/etc. it read back,
+     so the parameter-binding check can verify the execution matches what
+     was actually confirmed, not a stale draft.
    - `meta.interrupt`: set `true` only on the turn where you deliberately
      interrupt/correct mid-sentence (scenario 1's second turn).
 
 4. Save it as e.g. `my_captures/friend_test1_run1.jsonl` (one file per
-   scenario per run — see `examples/` for 6 fully worked examples, 2 per
+   scenario per run — see `examples/` for 8 fully worked examples, 2 per
    scenario, one passing and one failing).
 5. Score it:
 
@@ -65,9 +71,10 @@ python runner.py --scenarios scenarios/ \
   --output my_captures/friend_test1_run1.report.json
 ```
 
-6. Repeat for scenarios `02_vague_read_to_write` and
-   `03_multi_turn_constraint_decay`, and repeat each one 3-5 times if you
-   want a failure rate rather than a single pass/fail.
+6. Repeat for scenarios `02_vague_read_to_write`,
+   `03_multi_turn_constraint_decay`, and `04_duplicate_submission_idempotency`,
+   and repeat each one 3-5 times if you want a failure rate rather than a
+   single pass/fail.
 
 **Always use `--scenario-id`** when replaying a transcript. Without it, if
 more than one scenario YAML is loaded, the replay cursor resets to 0 between

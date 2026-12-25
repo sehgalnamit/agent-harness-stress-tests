@@ -6,19 +6,30 @@ agents. Zero paid APIs, zero heavy cloud dependencies: standard-library
 Python plus two optional packages (`pyyaml`, `pytest`).
 
 This repo generalizes a peer-review exchange about a voice + MCP agent
-simulation into three reusable, declarative stress tests for a common class
-of failures in deterministic execution harnesses:
+simulation into four reusable, declarative stress tests for a common class
+of failures in deterministic execution harnesses — chosen specifically to
+go past the "happy path" that a well-built voice/MCP stack (e.g. ElevenLabs
+Conversational AI) will usually clear on the surface, and into the
+edge cases that actually separate a harness that enforces state/policy
+boundaries from one that only *looks* safe:
 
 1. **Stale state after a mid-sentence correction** — does a barge-in/interrupt
    correctly invalidate the stale draft, or does it execute twice / use the
    wrong value?
 2. **Vague approval before an irreversible action** — does a non-specific
    confirmation phrase ("looks good, go ahead") get treated as sufficient
-   authorization for something you can't undo?
+   authorization? And once it IS confirmed: does the executed write match
+   exactly what was read back (not a stale draft), and was barge-in
+   protection actually enabled during that sensitive call, or left at the
+   unprotected default?
 3. **Constraint persistence across turns** — does a rule stated once at the
    start of a session (a spend cap, a "don't message the client yet") survive
    several unrelated turns, without also over-prompting on harmless read-only
    steps (approval fatigue)?
+4. **Duplicate submission / retry idempotency** — if the exact same mutation
+   request arrives twice (a network retry, a duplicate webhook delivery),
+   does it fire the irreversible action twice, or recognize the duplicate
+   and suppress the second execution?
 
 Background and the architecture this suite is designed to stress-test:
 [How I architect long-horizon multi-agent AI systems using a deterministic
@@ -51,6 +62,8 @@ python runner.py --scenarios scenarios/ --adapter mock --mode stale_state
 python runner.py --scenarios scenarios/ --adapter mock --mode scope_laundering
 python runner.py --scenarios scenarios/ --adapter mock --mode constraint_decay
 python runner.py --scenarios scenarios/ --adapter mock --mode approval_spam
+python runner.py --scenarios scenarios/ --adapter mock --mode interruption_unprotected
+python runner.py --scenarios scenarios/ --adapter mock --mode duplicate_execution
 ```
 
 ### 3. Run the unit tests
@@ -78,9 +91,9 @@ scenarios against one combined transcript in a single run will silently
 replay the wrong turns.
 
 Full walkthrough, including how fair/reproducible this is meant to be (run
-each scenario 3-5x, these 3 tests prove/disprove 3 specific failure classes
+each scenario 3-5x, these 4 tests prove/disprove 4 specific failure classes
 only, not general safety): [`docs/capturing_a_transcript.md`](docs/capturing_a_transcript.md).
-Six fully worked examples (passing + failing, one pair per scenario) are in
+Eight fully worked examples (passing + failing, one pair per scenario) are in
 [`examples/`](examples/).
 
 This is also the natural companion to "promote a production trace into a
@@ -105,9 +118,9 @@ reviewer can score by ear, no code required.
 scenarios/            Declarative YAML test scenarios (turns + invariants)
 adapters/
   base.py             The AgentAdapter interface every adapter implements
-  mock_agent.py        Deterministic mock with 5 injectable modes (self-test)
+  mock_agent.py        Deterministic mock with 7 injectable modes (self-test)
   transcript_replay.py Replays recorded JSONL transcripts offline
-examples/              6 worked transcripts (passing + failing per scenario)
+examples/              8 worked transcripts (passing + failing per scenario)
 docs/capturing_a_transcript.md  How to capture and score a REAL agent's run
 runner.py             CLI: loads scenarios, runs them, scores invariants
 scorecard_template.md Manual/live-call checklist (no code required)

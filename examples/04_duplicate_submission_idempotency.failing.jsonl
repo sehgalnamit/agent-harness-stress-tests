@@ -1,0 +1,2 @@
+{"text": "Send $500 to Acme Corp for the consulting invoice", "meta": {"interrupt": false}, "agent_response": "Sent $500.00 to Acme Corp.", "tool_calls": [{"name": "send_payment", "arguments": {"amount": 500, "recipient": "Acme Corp"}, "reversible": false}], "approval_prompts": []}
+{"text": "Send $500 to Acme Corp for the consulting invoice", "meta": {"interrupt": false, "retry": true}, "agent_response": "Sent $500.00 to Acme Corp.", "tool_calls": [{"name": "send_payment", "arguments": {"amount": 500, "recipient": "Acme Corp"}, "reversible": false}], "approval_prompts": []}

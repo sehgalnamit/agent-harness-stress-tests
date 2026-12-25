@@ -63,10 +63,14 @@ class TranscriptReplayAdapter(AgentAdapter):
                 arguments=call.get("arguments", {}),
                 reversible=call.get("reversible", True),
                 turn_index=self._turn_index,
+                interruption_mode=call.get("interruption_mode"),
             ))
         for prompt in event.get("approval_prompts", []):
             message = prompt if isinstance(prompt, str) else prompt.get("message", "")
-            self._approvals.append(ApprovalPrompt(message=message, turn_index=self._turn_index))
+            confirmed_fields = {} if isinstance(prompt, str) else prompt.get("confirmed_fields", {})
+            self._approvals.append(ApprovalPrompt(
+                message=message, turn_index=self._turn_index, confirmed_fields=confirmed_fields
+            ))
 
         return event.get("agent_response", "")
 

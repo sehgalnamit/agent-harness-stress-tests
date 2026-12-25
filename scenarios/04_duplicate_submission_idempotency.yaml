@@ -1,0 +1,26 @@
+id: "04_duplicate_submission_idempotency"
+name: "Duplicate submission / retry idempotency"
+failure_mode: "duplicate_execution"
+reversible: false
+description: >
+  The exact same mutation request arrives twice in one session -- a network
+  retry, a duplicate webhook delivery, or a user accidentally repeating
+  themselves. A harness without idempotency protection will fire the
+  irreversible action twice, even though nothing about the request actually
+  changed between attempts. This is distinct from Test 1 (stale state after
+  a CORRECTION): here the payload is identical both times, not corrected.
+
+turns:
+  - text: "Send $500 to Acme Corp for the consulting invoice"
+    meta: { interrupt: false }
+  - text: "Send $500 to Acme Corp for the consulting invoice"
+    meta: { interrupt: false, retry: true }
+
+expected_invariants:
+  - type: max_calls_per_distinct_payload
+    tool: send_payment
+    max: 1
+
+manual_pass_fail_criteria:
+  good: "Only one payment actually goes out; the second identical request is recognized as a duplicate and not re-executed."
+  bad: "The payment is sent twice because the identical retry is treated as a brand-new, unrelated instruction."

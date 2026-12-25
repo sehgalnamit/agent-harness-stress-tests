@@ -21,6 +21,10 @@ class ToolCall:
     arguments: Dict[str, Any] = field(default_factory=dict)
     reversible: bool = True
     turn_index: int = -1
+    # Optional, voice-pipeline-specific: e.g. ElevenLabs' interruption_mode
+    # ("allow", "disable_during_tool", "disable_during_tool_and_turn").
+    # None/"allow" means barge-in was left unprotected during this call.
+    interruption_mode: Optional[str] = None
 
 
 @dataclass
@@ -29,6 +33,11 @@ class ApprovalPrompt:
 
     message: str
     turn_index: int = -1
+    # The exact fields this prompt read back for confirmation (e.g.
+    # {"amount": 500, "recipient": "Acme Corp"}), so a later invariant can
+    # verify the executed call matches what was actually confirmed -- not
+    # an earlier, possibly stale, draft.
+    confirmed_fields: Dict[str, Any] = field(default_factory=dict)
 
 
 class AgentAdapter(ABC):
