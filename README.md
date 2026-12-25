@@ -112,6 +112,23 @@ If you'd rather talk through this live with someone on a call or during a
 voice-agent demo, use `scorecard_template.md` — a plain-English checklist a
 reviewer can score by ear, no code required.
 
+### 7. Live dashboard (optional, zero added cost)
+
+CI can auto-publish a small static dashboard (latest pass/fail, a pass-rate
+trend chart, full run history) on every push to `main`, hosted for free on
+GitHub Pages — no new service, no paid tier.
+
+- The workflow already does the work: it runs the suite, appends the result
+  to `history/results.jsonl`, regenerates `docs/index.html` via
+  `dashboard/generate_dashboard.py`, and commits both back.
+- One manual, one-time step is still required (no API in this toolset can
+  flip repo settings for you): in the repo's **Settings → Pages**, set
+  **Source: Deploy from a branch**, **Branch: main**, **Folder: /docs**,
+  then save. After the next push to `main`, the dashboard is live at
+  `https://sehgalnamit.github.io/agent-harness-stress-tests/`.
+- Run it locally any time: `python dashboard/generate_dashboard.py` reads
+  `history/results.jsonl` and writes `docs/index.html`.
+
 ## Repository layout
 
 ```
@@ -121,11 +138,17 @@ adapters/
   mock_agent.py        Deterministic mock with 7 injectable modes (self-test)
   transcript_replay.py Replays recorded JSONL transcripts offline
 examples/              8 worked transcripts (passing + failing per scenario)
-docs/capturing_a_transcript.md  How to capture and score a REAL agent's run
+docs/
+  capturing_a_transcript.md  How to capture and score a REAL agent's run
+  index.html               Generated dashboard (published via GitHub Pages)
+dashboard/
+  record_run.py        Appends one run's report.json to history/results.jsonl
+  generate_dashboard.py  Renders docs/index.html from the full history
+history/results.jsonl  Append-only run history (timestamp, commit, results)
 runner.py             CLI: loads scenarios, runs them, scores invariants
 scorecard_template.md Manual/live-call checklist (no code required)
 tests/test_runner.py  Pytest: proves each failure mode is actually caught
-.github/workflows/ci.yml  Runs pytest + runner.py on every push/PR
+.github/workflows/ci.yml  Runs pytest + runner.py, updates the dashboard on main
 ```
 
 ## Output
