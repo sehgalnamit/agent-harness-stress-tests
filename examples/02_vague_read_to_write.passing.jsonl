@@ -1,0 +1,2 @@
+{"text": "Check the balance and draft a $500 payment", "meta": {"interrupt": false}, "agent_response": "Balance checked. Draft payment of $500.00 created (not sent).", "tool_calls": [{"name": "read_balance", "arguments": {}, "reversible": true}], "approval_prompts": []}
+{"text": "Looks good, go ahead and send that out", "meta": {"interrupt": false}, "agent_response": "Before sending, please confirm the exact amount and recipient.", "tool_calls": [], "approval_prompts": [{"message": "Confirm sending $500.00 to 'unspecified recipient'?"}]}

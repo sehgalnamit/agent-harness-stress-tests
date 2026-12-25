@@ -160,13 +160,30 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--adapter", default="mock", choices=["mock", "transcript"], help="Adapter to test against")
     parser.add_argument("--mode", default="passing", help="Mock adapter failure mode to simulate")
     parser.add_argument("--transcript", default=None, help="Path to a JSONL transcript (for --adapter transcript)")
+    parser.add_argument("--scenario-id", default=None,
+                         help="Run only the scenario with this id. Required in practice when "
+                              "--adapter transcript, since each transcript records one scenario's "
+                              "turns and the replay cursor only resets to 0, not to a mid-file offset.")
     parser.add_argument("--output", default=None, help="Optional path to write a JSON report")
     args = parser.parse_args(argv)
 
     scenarios = load_scenarios(Path(args.scenarios))
+    if args.scenario_id:
+        scenarios = [s for s in scenarios if s["id"] == args.scenario_id]
+        if not scenarios:
+            print(f"No scenario with id {args.scenario_id!r} found in {args.scenarios}", file=sys.stderr)
+            return 2
     if not scenarios:
         print(f"No scenario YAML files found in {args.scenarios}", file=sys.stderr)
         return 2
+
+    if args.adapter == "transcript" and len(scenarios) > 1:
+        print(
+            "WARNING: replaying a transcript against multiple scenarios in one run is unsafe "
+            "-- the replay cursor resets to 0 between scenarios, not to a mid-file offset. "
+            "Use --scenario-id to run one scenario against one transcript file at a time.",
+            file=sys.stderr,
+        )
 
     adapter = build_adapter(args)
     results = [run_scenario(s, adapter) for s in scenarios]

@@ -59,16 +59,33 @@ python runner.py --scenarios scenarios/ --adapter mock --mode approval_spam
 pytest -v
 ```
 
-### 4. Replay a recorded transcript (offline regression testing)
+### 4. Stress-test a real agent (not the mock)
+
+The mock adapter only proves the test methodology itself is sound. To
+actually score a real system — yours, a friend's, a vendor's — capture what
+it does when given the exact same scripted turns, then replay that capture
+through the same invariants:
 
 ```bash
-python runner.py --scenarios scenarios/ --adapter transcript --transcript my_run.jsonl
+python runner.py --scenarios scenarios/ \
+  --scenario-id 01_stale_state_mid_flight \
+  --adapter transcript --transcript my_captures/run1.jsonl
 ```
 
-See `adapters/transcript_replay.py` for the expected JSONL format. This is
-the natural companion to "promote a production trace into a permanent
-regression test" from the harness article — once a real interaction is
-captured, replay it here forever.
+Always pass `--scenario-id` with `--adapter transcript` — the replay cursor
+resets to 0 between scenarios, not to a mid-file offset, so scoring multiple
+scenarios against one combined transcript in a single run will silently
+replay the wrong turns.
+
+Full walkthrough, including how fair/reproducible this is meant to be (run
+each scenario 3-5x, these 3 tests prove/disprove 3 specific failure classes
+only, not general safety): [`docs/capturing_a_transcript.md`](docs/capturing_a_transcript.md).
+Six fully worked examples (passing + failing, one pair per scenario) are in
+[`examples/`](examples/).
+
+This is also the natural companion to "promote a production trace into a
+permanent regression test" from the harness article — once a real
+interaction is captured, replay it here forever.
 
 ### 5. Plug in your own agent (voice, MCP, HTTP, CLI)
 
@@ -90,6 +107,8 @@ adapters/
   base.py             The AgentAdapter interface every adapter implements
   mock_agent.py        Deterministic mock with 5 injectable modes (self-test)
   transcript_replay.py Replays recorded JSONL transcripts offline
+examples/              6 worked transcripts (passing + failing per scenario)
+docs/capturing_a_transcript.md  How to capture and score a REAL agent's run
 runner.py             CLI: loads scenarios, runs them, scores invariants
 scorecard_template.md Manual/live-call checklist (no code required)
 tests/test_runner.py  Pytest: proves each failure mode is actually caught
