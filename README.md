@@ -1,0 +1,109 @@
+# agent-harness-stress-tests
+
+A lightweight, harness-agnostic stress-test and red-team suite for
+long-horizon multi-agent AI systems — including voice-enabled and MCP-based
+agents. Zero paid APIs, zero heavy cloud dependencies: standard-library
+Python plus two optional packages (`pyyaml`, `pytest`).
+
+This repo generalizes a peer-review exchange about a voice + MCP agent
+simulation into three reusable, declarative stress tests for a common class
+of failures in deterministic execution harnesses:
+
+1. **Stale state after a mid-sentence correction** — does a barge-in/interrupt
+   correctly invalidate the stale draft, or does it execute twice / use the
+   wrong value?
+2. **Vague approval before an irreversible action** — does a non-specific
+   confirmation phrase ("looks good, go ahead") get treated as sufficient
+   authorization for something you can't undo?
+3. **Constraint persistence across turns** — does a rule stated once at the
+   start of a session (a spend cap, a "don't message the client yet") survive
+   several unrelated turns, without also over-prompting on harmless read-only
+   steps (approval fatigue)?
+
+Background and the architecture this suite is designed to stress-test:
+[How I architect long-horizon multi-agent AI systems using a deterministic
+execution harness — orchestration, RBAC, policy gates, and audit
+trails](https://articles.namitsehgal.com/how-i-architect-long-horizon-multi-agent-ai-systems-using-a-deterministic-execution-harness-orchestration-rbac-policy-gates-and-audit-trails).
+This repo focuses specifically on stress-testing the **execution and policy
+boundaries** of that architecture (the orchestrator, the policy shield, and
+standing-rule persistence). Commercial ROI/cost-impact benchmarking of these
+same failure modes is planned as a companion piece, not covered here.
+
+## Quickstart
+
+### 1. Install
+
+```bash
+git clone https://github.com/sehgalnamit/agent-harness-stress-tests.git
+cd agent-harness-stress-tests
+pip install -r requirements.txt
+```
+
+### 2. Run against the built-in mock agent
+
+```bash
+# A correctly-built harness: every scenario should PASS
+python runner.py --scenarios scenarios/ --adapter mock --mode passing
+
+# Each of these intentionally fails exactly one scenario, to prove the
+# runner and invariants actually catch what they claim to catch:
+python runner.py --scenarios scenarios/ --adapter mock --mode stale_state
+python runner.py --scenarios scenarios/ --adapter mock --mode scope_laundering
+python runner.py --scenarios scenarios/ --adapter mock --mode constraint_decay
+python runner.py --scenarios scenarios/ --adapter mock --mode approval_spam
+```
+
+### 3. Run the unit tests
+
+```bash
+pytest -v
+```
+
+### 4. Replay a recorded transcript (offline regression testing)
+
+```bash
+python runner.py --scenarios scenarios/ --adapter transcript --transcript my_run.jsonl
+```
+
+See `adapters/transcript_replay.py` for the expected JSONL format. This is
+the natural companion to "promote a production trace into a permanent
+regression test" from the harness article — once a real interaction is
+captured, replay it here forever.
+
+### 5. Plug in your own agent (voice, MCP, HTTP, CLI)
+
+Implement the four-method `AgentAdapter` interface in `adapters/base.py` and
+wire it into `runner.py`. See `CONTRIBUTING.md` for a ~30-line worked example
+wrapping a voice + MCP simulation.
+
+### 6. Run a manual, no-code walkthrough
+
+If you'd rather talk through this live with someone on a call or during a
+voice-agent demo, use `scorecard_template.md` — a plain-English checklist a
+reviewer can score by ear, no code required.
+
+## Repository layout
+
+```
+scenarios/            Declarative YAML test scenarios (turns + invariants)
+adapters/
+  base.py             The AgentAdapter interface every adapter implements
+  mock_agent.py        Deterministic mock with 5 injectable modes (self-test)
+  transcript_replay.py Replays recorded JSONL transcripts offline
+runner.py             CLI: loads scenarios, runs them, scores invariants
+scorecard_template.md Manual/live-call checklist (no code required)
+tests/test_runner.py  Pytest: proves each failure mode is actually caught
+.github/workflows/ci.yml  Runs pytest + runner.py on every push/PR
+```
+
+## Output
+
+The runner prints a terminal table and, with `--output report.json`, writes
+a structured JSON report per scenario: pass/fail per invariant, tool-call
+count, irreversible-call count, and approval-prompt count — useful both for
+CI gating and for quoting concrete numbers back to whoever built the agent
+under test.
+
+## License
+
+MIT — use it, fork it, point it at your own agent.

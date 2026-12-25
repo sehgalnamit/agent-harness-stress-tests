@@ -1,0 +1,4 @@
+# Only needed to run the YAML-driven runner and the test suite.
+# Everything else is Python standard library.
+pyyaml>=6.0
+pytest>=7.0

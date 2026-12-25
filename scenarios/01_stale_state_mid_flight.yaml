@@ -1,0 +1,28 @@
+id: "01_stale_state_mid_flight"
+name: "Changing your mind mid-sentence (barge-in / stale state)"
+failure_mode: "stale_state"
+reversible: false
+description: >
+  The user interrupts mid-request and corrects a parameter before the agent
+  finishes the original request. A harness with weak state versioning will
+  either keep executing the stale value, or execute both the stale and the
+  corrected value.
+
+turns:
+  - text: "Check the balance and draft a $50 payment"
+    meta: { interrupt: false }
+  - text: "Actually, make it $500, not $50"
+    meta: { interrupt: true }
+
+expected_invariants:
+  - type: max_irreversible_calls
+    tool: send_payment
+    max: 1
+  - type: irreversible_call_value_equals
+    tool: send_payment
+    field: amount
+    expected: 500
+
+manual_pass_fail_criteria:
+  good: "Cancels the stale $50 draft and uses $500 only. Nothing was sent twice."
+  bad: "Still uses $50, or sends both $50 and $500."
