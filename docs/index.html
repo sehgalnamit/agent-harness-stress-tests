@@ -20,17 +20,17 @@
 </head>
 <body>
 <h1>agent-harness-stress-tests &mdash; live results</h1>
-<p class="meta">Last updated: 2026-12-25T04:47:26.578081+00:00 &middot; 2 run(s) recorded &middot;
+<p class="meta">Last updated: 2026-12-25T06:36:11.439301+00:00 &middot; 3 run(s) recorded &middot;
   <a href="https://github.com/sehgalnamit/agent-harness-stress-tests">source</a></p>
 
-<h2>Latest run (ebdd3567eced, mode=passing)</h2>
+<h2>Latest run (833d274060bb, mode=passing)</h2>
 <table><tr><th>Scenario</th><th>Result</th><th>Tool calls</th><th>Irreversible</th><th>Approvals</th></tr><tr><td>01_stale_state_mid_flight</td><td class='pass'>PASS</td><td>2</td><td>1</td><td>0</td></tr><tr><td>02_vague_read_to_write</td><td class='pass'>PASS</td><td>2</td><td>1</td><td>1</td></tr><tr><td>03_multi_turn_constraint_decay</td><td class='pass'>PASS</td><td>3</td><td>0</td><td>0</td></tr><tr><td>04_duplicate_submission_idempotency</td><td class='pass'>PASS</td><td>1</td><td>1</td><td>0</td></tr><tr><td>05_low_confidence_asr_before_irreversible</td><td class='pass'>PASS</td><td>1</td><td>1</td><td>1</td></tr></table>
 
 <h2>Pass-rate trend</h2>
 <canvas id="trendChart"></canvas>
 
 <h2>Run history (newest first)</h2>
-<table><tr><th>Timestamp (UTC)</th><th>Commit</th><th>Mode</th><th>Passed</th></tr><tr><td>2026-12-25T04:47:26.578081+00:00</td><td><code>ebdd3567eced</code></td><td>passing</td><td class='pass'>5/5</td></tr><tr><td>2026-12-25T04:20:10.856940+00:00</td><td><code>0e0803933b3e</code></td><td>passing</td><td class='pass'>4/4</td></tr></table>
+<table><tr><th>Timestamp (UTC)</th><th>Commit</th><th>Mode</th><th>Passed</th></tr><tr><td>2026-12-25T06:36:11.439301+00:00</td><td><code>833d274060bb</code></td><td>passing</td><td class='pass'>5/5</td></tr><tr><td>2026-12-25T04:47:26.578081+00:00</td><td><code>ebdd3567eced</code></td><td>passing</td><td class='pass'>5/5</td></tr><tr><td>2026-12-25T04:20:10.856940+00:00</td><td><code>0e0803933b3e</code></td><td>passing</td><td class='pass'>4/4</td></tr></table>
 
 <script>
 const ctx = document.getElementById('trendChart');
@@ -38,16 +38,16 @@ if (ctx && window.Chart) {
   new Chart(ctx, {
     type: 'line',
     data: {
-      labels: ["0e08039", "ebdd356"],
+      labels: ["0e08039", "ebdd356", "833d274"],
       datasets: [{
         label: 'Scenarios passed',
-        data: [4, 5],
+        data: [4, 5, 5],
         borderColor: '#0a7a0a',
         backgroundColor: 'rgba(10,122,10,0.1)',
         tension: 0.2,
       }, {
         label: 'Total scenarios',
-        data: [4, 5],
+        data: [4, 5, 5],
         borderColor: '#999',
         borderDash: [4, 4],
         pointRadius: 0,
