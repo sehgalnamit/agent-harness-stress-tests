@@ -48,19 +48,26 @@ This guide explains how to evaluate AI agent harnesses across **L0–L3** using 
 | Output | Generalized Meaning | How to Read It |
 | :--- | :--- | :--- |
 | **dLift** | Incremental `Succ%` over the previous tier (`L0` is baseline). | Checks whether moving up unlocks new throughput. |
-| **Gross** | `(dLift / 100) × Value / Success`. | Top-line incremental value per task before costs. |
-| **HITL** | `HITL/T × (HITL Min / 60) × Reviewer $/hr`. | Labor tax of human referrals. |
+| **Gross** | `(dLift / 100) * Value / Success`. | Top-line incremental value per task before costs. |
+| **HITL** | `HITL/T * (HITL Min / 60) * Reviewer $/hr`. | Labor tax of human referrals. |
 | **AdjErr%** | Error rate after fatigue and canary penalties (capped at `100%`). | Queue-aware error reality check. |
-| **ErrLoss** | `(AdjErr% / 100) × Incident Loss`. | Expected mistake cost per task. |
-| **Build/T** | `Build ÷ (Monthly Tasks × Amortization)`. | Amortized build burden per task. |
+| **ErrLoss** | `(AdjErr% / 100) * Incident Loss`. | Expected mistake cost per task. |
+| **Build/T** | `Build / (Monthly Tasks * Amortization)`. | Amortized build burden per task. |
 | **Net/Task** | `Gross - (Tok/Lat + HITL + ErrLoss + Build/T)`. | Primary per-task economic comparison metric. |
-| **Monthly** | `Net/Task × Monthly Tasks`. | Projected monthly incremental net impact. |
+| **Monthly** | `Net/Task * Monthly Tasks`. | Projected monthly incremental net impact. |
 
 ---
 
-## 3. Catalog Coverage (`workflows/generic_workflow.json` v4.0)
+## 3. Core Formulas
 
-* **L0 (Rules / No-LLM Wins):** `fraud_sanctions_l0`, `banking_card_velocity_l0`, `payroll_tax_l0`, `hotels_folio_tax_l0`, `education_credits_l0`
-* **L1 (Single LLM + Schema):** `insurance_fnol_triage_l1`, `healthcare_dup_invoice_l1`, `hotels_review_routing_l1`, `education_feedback_l1`
-* **L2 (Single Agent + Shield):** `insurance_underwriting_l2`, `banking_ato_triage_l2`, `banking_chargebacks_l2`, `healthcare_upcoding_l2`, `healthcare_medtech_l2`, `voice_agents_l2`, `education_tutoring_l2`
-* **L3 (Multi-Agent Harness):** `insurance_siu_rings` *(default)*, `healthcare_provider_rings`, `banking_synthetic_mule`, `banking_tbml_trade`, `travel_disruption_l3`, `hotels_rfp_l3`
+```text
+Net Value per Task = (delta_success_lift * business_value) - (C_tokens_latency + C_HITL_review + E_error_incident_loss_adj + C_build_amortized)
+
+dLift = Succ%_current - Succ%_previous
+Gross = (dLift / 100) * business_value_per_success
+HITL = HITL/T * (avg_hitl_minutes / 60) * reviewer_hourly_rate
+AdjErr% = min(100, Err% * (1 + max(0, HITL/T - fatigue_threshold_prompts) * fatigue_error_penalty + max(0, 1 - Canary%/100) * 0.5 * fatigue_error_penalty))
+ErrLoss = (AdjErr% / 100) * avg_error_incident_cost
+Build/T = build_cost / (monthly_tasks * amortization_months)
+Net/Task = Gross - (Tok/Lat + HITL + ErrLoss + Build/T)
+Monthly = Net/Task * monthly_tasks
