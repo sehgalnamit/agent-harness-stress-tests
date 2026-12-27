@@ -1,21 +1,29 @@
-# Commercial ROI Benchmarking Guide (Levels 0–3)
+# ROI Benchmarking Guide
 
-Generic calculator and rubric for comparing **Levels 0–3** across any enterprise workflow using `roi_calculator.py` and `docs/roi-calculator.html`.
+This guide explains how to evaluate agentic AI tiers (`L0`–`L3`) using `workflows/generic_workflow.json` as the single source of truth and `docs/roi-calculator.html` for interactive inspection.
 
-## Formula & Fatigue Coupling
+## Baseline Ladder (`L0`–`L3`)
 
-- Base equation: `Net Value per Task = (delta_success_lift * business_value) - (C_tokens_latency + C_HITL_review + E_error_incident_loss)`
-- Amortized build: `Build / Task = build_cost / (monthly_tasks * amortization_months)`
-- Fatigue adjustment: Once `approval_prompt_count` passes `fatigue_threshold_prompts`, reviewers risk rubber-stamping. `effective_error_rate` scales `error_rate` by `1 + excess_prompts * fatigue_error_penalty + canary_miss * 0.5 * fatigue_error_penalty` (clamped to `1.0`).
+* **L0: Deterministic Baseline** — Rules, SQL, or schema checks with no LLM reasoning.
+* **L1: Single LLM + Schema** — One model call with structured output; faster to ship, but higher raw error/referral rates.
+* **L2: Single Agent + Shield** — Tool-using agent paired with deterministic guardrails/validators to cut error leakage.
+* **L3: Multi-Agent Harness** — Multi-role orchestration; only wins when incremental lift outweighs compute, HITL fatigue, and build amortization.
 
-## Recommended `report.json` Fields
+## Multi-Domain Scenarios (`workflows/generic_workflow.json`)
 
-- `passed` (bool)
-- `approval_prompt_count` (int/float)
-- `canary_passed` (bool, optional for seeded trap prompts)
-- `human_override_rate` (float, optional telemetry)
+All six scenarios live under `workflows` in `workflows/generic_workflow.json`, so you can switch domains in the calculator or extract one key for CLI runs without duplicating JSON files:
 
-## Usage
+| Domain | Catalog Key | Monthly Volume | Value / Success | Incident Loss | Key Tension |
+| :--- | :--- | ---: | ---: | ---: | :--- |
+| **Insurance** | `insurance` | 10,000 | $40 | $2,500 | Incremental lift vs. underwriter referral cost |
+| **Banking** | `banking` | 30,000 | $32 | $1,800 | Dispute SLA + chargeback error leakage |
+| **Voice Agents** | `voice_agents` | 60,000 | $18 | $350 | Tight `p95` latency + transfer/HITL volume |
+| **Oil & Gas** | `oil_gas` | 4,000 | $120 | $18,000 | Severe safety/permit incident penalty & fatigue |
+| **Car Financing** | `auto_finance` | 15,000 | $55 | $1,400 | Approval turnaround + credit/compliance checks |
+| **Healthcare / MedTech** | `healthcare_medtech` | 12,000 | $48 | $9,500 | Guardrail shield + canary trap discipline |
 
-```bash
-python roi_calculator.py --config workflows/generic_workflow.json --report report.json
+## Fatigue & Canary Coupling
+
+* **Fatigue Threshold** sets the average human approval prompts per task (`HITL/T`) before rubber-stamping risk begins.
+* **Fatigue Penalty** scales effective error (`AdjErr%`) when prompts exceed the threshold or when seeded canary traps fail.
+* **Practical rule:** If `L3` raises `HITL/T` or lowers `Canary%`, re-test with a stress-test `report.json` loaded into the calculator before approving build spend.
