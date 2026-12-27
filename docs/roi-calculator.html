@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generic Agent Harness ROI Calculator</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --good:#22c55e; --bad:#f87171; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; padding:24px; background:var(--bg); color:var(--text); }
+    .wrap { max-width:1240px; margin:0 auto; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:16px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; }
+    label { display:block; font-size:0.78rem; color:var(--muted); margin-bottom:4px; }
+    input { width:100%; padding:7px 9px; border-radius:6px; border:1px solid var(--border); background:#0f172a; color:var(--text); }
+    .scroll { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:0.85rem; }
+    th, td { padding:8px 6px; border-bottom:1px solid var(--border); text-align:right; }
+    th:first-child, td:first-child { text-align:left; }
+    td input { width:76px; text-align:right; padding:4px 6px; }
+    .pos { color:var(--good); font-weight:600; }
+    .neg { color:var(--bad); font-weight:600; }
+    .bar { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-top:12px; }
+    button { background:var(--accent); color:#0f172a; border:none; border-radius:6px; padding:8px 12px; font-weight:600; cursor:pointer; }
+    button.sec { background:transparent; color:var(--text); border:1px solid var(--border); }
+    .winner { margin-top:12px; padding:8px 12px; border-radius:8px; border:1px solid var(--good); color:#86efac; display:inline-block; font-weight:600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Generic Multi-Agent ROI Calculator (Levels 0–3)</h1>
+    <div class="card">
+      <div class="grid">
+        <div><label>Workflow</label><input id="wf" type="text" value="Generic Enterprise Workflow" /></div>
+        <div><label>Monthly Tasks</label><input id="tasks" type="number" value="10000" min="1" /></div>
+        <div><label>Amortization (Mo)</label><input id="months" type="number" value="12" min="1" /></div>
+        <div><label>Value / Success ($)</label><input id="biz" type="number" value="40" step="1" /></div>
+        <div><label>Incident Loss ($)</label><input id="errCost" type="number" value="250" step="10" /></div>
+        <div><label>Reviewer ($/hr)</label><input id="rate" type="number" value="60" step="5" /></div>
+        <div><label>HITL Min / Prompt</label><input id="mins" type="number" value="2" step="0.5" /></div>
+        <div><label>Fatigue Threshold</label><input id="thresh" type="number" value="0.25" step="0.05" /></div>
+        <div><label>Fatigue Penalty</label><input id="pen" type="number" value="0.35" step="0.05" /></div>
+      </div>
+      <div class="bar">
+        <div><label style="display:inline;margin-right:6px;">Load report.json:</label><input id="file" type="file" accept=".json" style="width:auto;display:inline-block;" /></div>
+        <div><button class="sec" id="export">Export JSON</button> <button class="sec" id="reset">Reset</button></div>
+      </div>
+      <div id="status" style="margin-top:8px;font-size:0.8rem;color:#94a3b8;">Ready.</div>
+    </div>
+    <div class="card scroll"><table><thead><tr><th>Tier</th><th>Build</th><th>Succ%</th><th>Tok/Lat</th><th>p95(s)</th><th>HITL/T</th><th>Err%</th><th>Canary%</th></tr></thead><tbody id="inBody"></tbody></table></div>
+    <div class="card scroll"><table><thead><tr><th>Tier</th><th>Succ%</th><th>dLift</th><th>Gross</th><th>Tok/Lat</th><th>HITL</th><th>AdjErr%</th><th>ErrLoss</th><th>Build/T</th><th>Net/Task</th><th>Monthly</th></tr></thead><tbody id="outBody"></tbody></table><div id="winner" class="winner"></div></div>
+  </div>
+  <script>
+    const DEFAULTS = [
+      { name:"L0: Deterministic Baseline", build:5000, succ:62, tok:0.01, lat:0.2, hitl:0.0, err:0.5, canary:100 },
+      { name:"L1: Single LLM + Schema", build:15000, succ:80, tok:0.08, lat:1.8, hitl:0.15, err:3.0, canary:100 },
+      { name:"L2: Single Agent + Shield", build:45000, succ:89, tok:0.35, lat:5.5, hitl:0.2, err:0.6, canary:95 },
+      { name:"L3: Multi-Agent Harness", build:120000, succ:92, tok:1.4, lat:14.0, hitl:0.35, err:0.4, canary:90 }
+    ];
+    let levels = structuredClone(DEFAULTS);
+    const f = n => (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(2);
+    const fs = n => (n >= 0 ? "+$" : "-$") + Math.abs(n).toFixed(2);
+    const fm = n => (n >= 0 ? "+$" : "-$") + Math.round(Math.abs(n)).toLocaleString("en-US");
+
+    function render() {
+      const tb = document.getElementById("inBody"); tb.innerHTML = "";
+      levels.forEach((l, i) => {
+        tb.innerHTML += `<tr><td><strong>${l.name}</strong></td>` +
+          ["build","succ","tok","lat","hitl","err","canary"].map(k =>
+            `<td><input type="number" step="any" value="${l[k]}" data-i="${i}" data-k="${k}" /></td>`).join("") + "</tr>";
+      });
+      tb.querySelectorAll("input").forEach(inp => inp.addEventListener("input", e => {
+        levels[e.target.dataset.i][e.target.dataset.k] = parseFloat(e.target.value) || 0; calc();
+      }));
+    }
+    function calc() {
+      const tasks = Math.max(1, +document.getElementById("tasks").value || 1);
+      const months = Math.max(1, +document.getElementById("months").value || 1);
+      const biz = +document.getElementById("biz").value || 0;
+      const errCost = +document.getElementById("errCost").value || 0;
+      const hitlCostP = ((+document.getElementById("mins").value || 0) / 60) * (+document.getElementById("rate").value || 0);
+      const thresh = +document.getElementById("thresh").value || 0;
+      const pen = +document.getElementById("pen").value || 0;
+      const tb = document.getElementById("outBody"); tb.innerHTML = "";
+      let prev = null, best = null;
+      levels.forEach(l => {
+        const dLift = prev === null ? 0 : l.succ - prev;
+        const gross = (dLift / 100) * biz;
+        const hitlC = l.hitl * hitlCostP;
+        const adjErr = Math.min(100, l.err * (1 + Math.max(0, l.hitl - thresh) * pen + Math.max(0, 1 - l.canary / 100) * 0.5 * pen));
+        const errL = (adjErr / 100) * errCost;
+        const buildT = l.build / (tasks * months);
+        const net = gross - (l.tok + hitlC + errL + buildT);
+        const mon = net * tasks;
+        if (!best || net > best.net) best = { name: l.name, net, mon };
+        const cls = net >= 0 ? "pos" : "neg";
+        tb.innerHTML += `<tr><td><strong>${l.name}</strong></td><td>${l.succ.toFixed(1)}%</td><td>${prev === null ? "—" : (dLift >= 0 ? "+" : "") + dLift.toFixed(1) + "%"}</td><td>${f(gross)}</td><td>${f(l.tok)}</td><td>${f(hitlC)}</td><td>${adjErr.toFixed(2)}%</td><td>${f(errL)}</td><td>${f(buildT)}</td><td class="${cls}">${fs(net)}</td><td class="${cls}">${fm(mon)}</td></tr>`;
+        prev = l.succ;
+      });
+      document.getElementById("winner").textContent = `Winner (${document.getElementById("wf").value}): ${best.name} (${fs(best.net)}/task | ${fm(best.mon)}/mo)`;
+    }
+    document.querySelectorAll("#wf,#tasks,#months,#biz,#errCost,#rate,#mins,#thresh,#pen").forEach(el => el.addEventListener("input", calc));
+    document.getElementById("reset").onclick = () => { levels = structuredClone(DEFAULTS); render(); calc(); };
+    document.getElementById("export").onclick = () => {
+      const cfg = {
+        workflow_name: document.getElementById("wf").value, monthly_tasks: +document.getElementById("tasks").value,
+        amortization_months: +document.getElementById("months").value, business_value_per_success: +document.getElementById("biz").value,
+        avg_error_incident_cost: +document.getElementById("errCost").value, reviewer_hourly_rate: +document.getElementById("rate").value,
+        avg_hitl_minutes: +document.getElementById("mins").value, fatigue_threshold_prompts: +document.getElementById("thresh").value,
+        fatigue_error_penalty: +document.getElementById("pen").value,
+        levels: levels.map(l => ({ name:l.name, build_cost:l.build, success_rate:l.succ/100, tokens_latency_cost:l.tok, p95_latency_sec:l.lat, hitl_prompts_per_task:l.hitl, error_rate:l.err/100, canary_pass_rate:l.canary/100 }))
+      };
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(cfg, null, 2)], { type:"application/json" }));
+      a.download = "workflow_roi_config.json"; a.click();
+    };
+    document.getElementById("file").onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const d = JSON.parse(r.result);
+          const sc = Array.isArray(d) ? d : (d.scenarios || []);
+          const top = levels[levels.length - 1];
+          top.err = +((sc.filter(s => !s.passed).length / sc.length) * 100).toFixed(1);
+          top.hitl = +(sc.reduce((a, s) => a + (s.approval_prompt_count || 0), 0) / sc.length).toFixed(2);
+          const can = sc.filter(s => typeof s.canary_passed === "boolean");
+          if (can.length) top.canary = +((can.filter(s => s.canary_passed).length / can.length) * 100).toFixed(1);
+          render(); calc();
+          document.getElementById("status").textContent = `Loaded ${f.name} into ${top.name}.`;
+        } catch (err) { document.getElementById("status").textContent = err.message; }
+      };
+      r.readAsText(f);
+    };
+    render(); calc();
+  </script>
+</body>
+</html>
