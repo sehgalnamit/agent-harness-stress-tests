@@ -48,6 +48,13 @@ boundaries** of that architecture (the orchestrator, the policy shield, and
 standing-rule persistence). 
 Commercial ROI/cost-impact benchmarking of these same failure modes is documented in [`docs/roi_benchmarking.md`](docs/roi_benchmarking.md).
 
+## Interactive ROI Calculator
+
+Compare **Levels 0–3** with HITL approval-fatigue coupling and optional `report.json` upload directly in your browser:
+
+- **Web UI:** [Launch ROI Calculator](https://sehgalnamit.github.io/agent-harness-stress-tests/roi-calculator.html)
+- **CLI:** `python roi_calculator.py --config workflows/generic_workflow.json --report report.json`
+- **Guide:** [`docs/roi_benchmarking.md`](docs/roi_benchmarking.md)
 ## Quickstart
 
 ### 1. Install
