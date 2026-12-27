@@ -1,14 +1,21 @@
 # Commercial ROI Benchmarking Guide (Levels 0–3)
 
-This guide translates technical signals from `runner.py` (`report.json`) into commercial unit economics using the **Level 0–3 Baseline Ladder** and the **Net Value per Task** equation. It is workflow-agnostic: swap in any JSON config to model support, claims, underwriting, voice triage, or back-office ops.
+Generic calculator and rubric for comparing **Levels 0–3** across any enterprise workflow using `roi_calculator.py` and `docs/roi-calculator.html`.
 
-> **Note:** Default numbers in `roi_calculator.py` and the web calculator are illustrative placeholders. Replace them with your own measured runs.
+## Formula & Fatigue Coupling
 
----
+- Base equation: `Net Value per Task = (delta_success_lift * business_value) - (C_tokens_latency + C_HITL_review + E_error_incident_loss)`
+- Amortized build: `Build / Task = build_cost / (monthly_tasks * amortization_months)`
+- Fatigue adjustment: Once `approval_prompt_count` passes `fatigue_threshold_prompts`, reviewers risk rubber-stamping. `effective_error_rate` scales `error_rate` by `1 + excess_prompts * fatigue_error_penalty + canary_miss * 0.5 * fatigue_error_penalty` (clamped to `1.0`).
 
-## 1. Net Value per Task & Fatigue Coupling
+## Recommended `report.json` Fields
 
-```text
-Net Value per Task = (delta_success_lift * business_value) - (C_tokens_latency + C_HITL_review + E_error_incident_loss)
-Amortized Build / Task = build_cost / (monthly_tasks * amortization_months)
-Net Value (All-In) = Net Value per Task - Amortized Build / Task
+- `passed` (bool)
+- `approval_prompt_count` (int/float)
+- `canary_passed` (bool, optional for seeded trap prompts)
+- `human_override_rate` (float, optional telemetry)
+
+## Usage
+
+```bash
+python roi_calculator.py --config workflows/generic_workflow.json --report report.json
