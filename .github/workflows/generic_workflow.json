@@ -1,323 +1,379 @@
 {
-  "catalog_version": "1.0",
-  "default_workflow": "insurance",
+  "catalog_version": "4.0",
+  "default_workflow": "insurance_siu_rings",
   "workflows": {
-    "insurance": {
-      "workflow_name": "Insurance Commercial Underwriting Triage",
+    "fraud_sanctions_l0": {
+      "workflow_name": "Sanctions, OFAC & Duplicate ID Gate (L0)",
+      "monthly_tasks": 120000,
+      "amortization_months": 12,
+      "business_value_per_success": 25.0,
+      "avg_error_incident_cost": 1200.0,
+      "reviewer_hourly_rate": 70.0,
+      "avg_hitl_minutes": 2.0,
+      "fatigue_threshold_prompts": 0.20,
+      "fatigue_error_penalty": 0.35,
+      "levels": [
+        { "name": "L0: Deterministic Baseline", "build_cost": 15000, "success_rate": 0.98, "tokens_latency_cost": 0.005, "p95_latency_sec": 0.1, "hitl_prompts_per_task": 0.03, "error_rate": 0.0008, "canary_pass_rate": 1.0 },
+        { "name": "L1: Single LLM + Schema", "build_cost": 40000, "success_rate": 0.98, "tokens_latency_cost": 0.08, "p95_latency_sec": 1.4, "hitl_prompts_per_task": 0.12, "error_rate": 0.002, "canary_pass_rate": 0.96 },
+        { "name": "L2: Single Agent + Shield", "build_cost": 85000, "success_rate": 0.99, "tokens_latency_cost": 0.30, "p95_latency_sec": 3.8, "hitl_prompts_per_task": 0.10, "error_rate": 0.001, "canary_pass_rate": 0.97 },
+        { "name": "L3: Multi-Agent Harness", "build_cost": 180000, "success_rate": 0.99, "tokens_latency_cost": 1.05, "p95_latency_sec": 9.5, "hitl_prompts_per_task": 0.14, "error_rate": 0.0008, "canary_pass_rate": 0.95 }
+      ]
+    },
+    "banking_card_velocity_l0": {
+      "workflow_name": "Banking Card Velocity & BIN Blocks (L0)",
+      "monthly_tasks": 250000,
+      "amortization_months": 12,
+      "business_value_per_success": 14.0,
+      "avg_error_incident_cost": 500.0,
+      "reviewer_hourly_rate": 60.0,
+      "avg_hitl_minutes": 1.0,
+      "fatigue_threshold_prompts": 0.25,
+      "fatigue_error_penalty": 0.30,
+      "levels": [
+        { "name": "L0: Deterministic Baseline", "build_cost": 18000, "success_rate": 0.97, "tokens_latency_cost": 0.003, "p95_latency_sec": 0.08, "hitl_prompts_per_task": 0.02, "error_rate": 0.001, "canary_pass_rate": 1.0 },
+        { "name": "L1: Single LLM + Schema", "build_cost": 45000, "success_rate": 0.97, "tokens_latency_cost": 0.07, "p95_latency_sec": 1.2, "hitl_prompts_per_task": 0.10, "error_rate": 0.0025, "canary_pass_rate": 0.95 },
+        { "name": "L2: Single Agent + Shield", "build_cost": 95000, "success_rate": 0.98, "tokens_latency_cost": 0.25, "p95_latency_sec": 3.2, "hitl_prompts_per_task": 0.08, "error_rate": 0.0015, "canary_pass_rate": 0.97 },
+        { "name": "L3: Multi-Agent Harness", "build_cost": 200000, "success_rate": 0.98, "tokens_latency_cost": 0.90, "p95_latency_sec": 8.5, "hitl_prompts_per_task": 0.12, "error_rate": 0.0012, "canary_pass_rate": 0.95 }
+      ]
+    },
+    "payroll_tax_l0": {
+      "workflow_name": "Payroll Tax Withholding & Payslips (L0)",
+      "monthly_tasks": 25000,
+      "amortization_months": 12,
+      "business_value_per_success": 12.0,
+      "avg_error_incident_cost": 400.0,
+      "reviewer_hourly_rate": 55.0,
+      "avg_hitl_minutes": 1.5,
+      "fatigue_threshold_prompts": 0.25,
+      "fatigue_error_penalty": 0.30,
+      "levels": [
+        { "name": "L0: Deterministic Baseline", "build_cost": 6000, "success_rate": 0.99, "tokens_latency_cost": 0.005, "p95_latency_sec": 0.1, "hitl_prompts_per_task": 0.02, "error_rate": 0.0005, "canary_pass_rate": 1.0 },
+        { "name": "L1: Single LLM + Schema", "build_cost": 25000, "success_rate": 0.99, "tokens_latency_cost": 0.08, "p95_latency_sec": 1.5, "hitl_prompts_per_task": 0.12, "error_rate": 0.002, "canary_pass_rate": 0.96 },
+        { "name": "L2: Single Agent + Shield", "build_cost": 60000, "success_rate": 0.99, "tokens_latency_cost": 0.30, "p95_latency_sec": 4.0, "hitl_prompts_per_task": 0.10, "error_rate": 0.001, "canary_pass_rate": 0.97 },
+        { "name": "L3: Multi-Agent Harness", "build_cost": 140000, "success_rate": 0.99, "tokens_latency_cost": 1.10, "p95_latency_sec": 10.0, "hitl_prompts_per_task": 0.15, "error_rate": 0.0008, "canary_pass_rate": 0.95 }
+      ]
+    },
+    "hotels_folio_tax_l0": {
+      "workflow_name": "Hotel Folio Math & City Tax Rules (L0)",
+      "monthly_tasks": 45000,
+      "amortization_months": 12,
+      "business_value_per_success": 15.0,
+      "avg_error_incident_cost": 250.0,
+      "reviewer_hourly_rate": 45.0,
+      "avg_hitl_minutes": 1.2,
+      "fatigue_threshold_prompts": 0.25,
+      "fatigue_error_penalty": 0.30,
+      "levels": [
+        { "name": "L0: Deterministic Baseline", "build_cost": 7000, "success_rate": 0.98, "tokens_latency_cost": 0.004, "p95_latency_sec": 0.1, "hitl_prompts_per_task": 0.02, "error_rate": 0.0008, "canary_pass_rate": 1.0 },
+        { "name": "L1: Single LLM + Schema", "build_cost": 22000, "success_rate": 0.98, "tokens_latency_cost": 0.06, "p95_latency_sec": 1.3, "hitl_prompts_per_task": 0.10, "error_rate": 0.002, "canary_pass_rate": 0.96 },
+        { "name": "L2: Single Agent + Shield", "build_cost": 55000, "success_rate": 0.99, "tokens_latency_cost": 0.24, "p95_latency_sec": 3.5, "hitl_prompts_per_task": 0.08, "error_rate": 0.0012, "canary_pass_rate": 0.97 },
+        { "name": "L3: Multi-Agent Harness", "build_cost": 125000, "success_rate": 0.99, "tokens_latency_cost": 0.85, "p95_latency_sec": 9.0, "hitl_prompts_per_task": 0.12, "error_rate": 0.001, "canary_pass_rate": 0.95 }
+      ]
+    },
+    "education_credits_l0": {
+      "workflow_name": "University Degree & Credit Audit (L0)",
+      "monthly_tasks": 15000,
+      "amortization_months": 12,
+      "business_value_per_success": 35.0,
+      "avg_error_incident_cost": 600.0,
+      "reviewer_hourly_rate": 50.0,
+      "avg_hitl_minutes": 2.0,
+      "fatigue_threshold_prompts": 0.25,
+      "fatigue_error_penalty": 0.30,
+      "levels": [
+        { "name": "L0: Deterministic Baseline", "build_cost": 10000, "success_rate": 0.96, "tokens_latency_cost": 0.005, "p95_latency_sec": 0.2, "hitl_prompts_per_task": 0.04, "error_rate": 0.001, "canary_pass_rate": 1.0 },
+        { "name": "L1: Single LLM + Schema", "build_cost": 26000, "success_rate": 0.96, "tokens_latency_cost": 0.07, "p95_latency_sec": 1.4, "hitl_prompts_per_task": 0.14, "error_rate": 0.003, "canary_pass_rate": 0.96 },
+        { "name": "L2: Single Agent + Shield", "build_cost": 62000, "success_rate": 0.97, "tokens_latency_cost": 0.28, "p95_latency_sec": 3.8, "hitl_prompts_per_task": 0.11, "error_rate": 0.0018, "canary_pass_rate": 0.97 },
+        { "name": "L3: Multi-Agent Harness", "build_cost": 140000, "success_rate": 0.97, "tokens_latency_cost": 0.95, "p95_latency_sec": 9.5, "hitl_prompts_per_task": 0.15, "error_rate": 0.0015, "canary_pass_rate": 0.95 }
+      ]
+    },
+    "insurance_fnol_triage_l1": {
+      "workflow_name": "Insurance FNOL Completeness & Routing (L1)",
+      "monthly_tasks": 35000,
+      "amortization_months": 12,
+      "business_value_per_success": 30.0,
+      "avg_error_incident_cost": 220.0,
+      "reviewer_hourly_rate": 60.0,
+      "avg_hitl_minutes": 1.5,
+      "fatigue_threshold_prompts": 0.28,
+      "fatigue_error_penalty": 0.30,
+      "levels": [
+        { "name": "L0: Deterministic Baseline", "build_cost": 9000, "success_rate": 0.48, "tokens_latency_cost": 0.01, "p95_latency_sec": 0.2, "hitl_prompts_per_task": 0.22, "error_rate": 0.007, "canary_pass_rate": 1.0 },
+        { "name": "L1: Single LLM + Schema", "build_cost": 22000, "success_rate": 0.84, "tokens_latency_cost": 0.06, "p95_latency_sec": 1.3, "hitl_prompts_per_task": 0.10, "error_rate": 0.004, "canary_pass_rate": 0.97 },
+        { "name": "L2: Single Agent + Shield", "build_cost": 65000, "success_rate": 0.87, "tokens_latency_cost": 0.32, "p95_latency_sec": 4.2, "hitl_prompts_per_task": 0.11, "error_rate": 0.0025, "canary_pass_rate": 0.98 },
+        { "name": "L3: Multi-Agent Harness", "build_cost": 150000, "success_rate": 0.89, "tokens_latency_cost": 1.00, "p95_latency_sec": 10.0, "hitl_prompts_per_task": 0.15, "error_rate": 0.002, "canary_pass_rate": 0.95 }
+      ]
+    },
+    "healthcare_dup_invoice_l1": {
+      "workflow_name": "Healthcare Duplicate Invoice & NPI Check (L1)",
+      "monthly_tasks": 50000,
+      "amortization_months": 12,
+      "business_value_per_success": 22.0,
+      "avg_error_incident_cost": 180.0,
+      "reviewer_hourly_rate": 55.0,
+      "avg_hitl_minutes": 1.2,
+      "fatigue_threshold_prompts": 0.28,
+      "fatigue_error_penalty": 0.30,
+      "levels": [
+        { "name": "L0: Deterministic Baseline", "build_cost": 8000, "success_rate": 0.50, "tokens_latency_cost": 0.01, "p95_latency_sec": 0.2, "hitl_prompts_per_task": 0.20, "error_rate": 0.006, "canary_pass_rate": 1.0 },
+        { "name": "L1: Single LLM + Schema", "build_cost": 20000, "success_rate": 0.85, "tokens_latency_cost": 0.05, "p95_latency_sec": 1.1, "hitl_prompts_per_task": 0.09, "error_rate": 0.0035, "canary_pass_rate": 0.97 },
+        { "name": "L2: Single Agent + Shield", "build_cost": 58000, "success_rate": 0.88, "tokens_latency_cost": 0.28, "p95_latency_sec": 3.8, "hitl_prompts_per_task": 0.10, "error_rate": 0.0022, "canary_pass_rate": 0.98 },
+        { "name": "L3: Multi-Agent Harness", "build_cost": 135000, "success_rate": 0.90, "tokens_latency_cost": 0.90, "p95_latency_sec": 9.2, "hitl_prompts_per_task": 0.14, "error_rate": 0.0018, "canary_pass_rate": 0.96 }
+      ]
+    },
+    "hotels_review_routing_l1": {
+      "workflow_name": "Hotel Guest Review Sentiment & Routing (L1)",
+      "monthly_tasks": 32000,
+      "amortization_months": 12,
+      "business_value_per_success": 18.0,
+      "avg_error_incident_cost": 95.0,
+      "reviewer_hourly_rate": 40.0,
+      "avg_hitl_minutes": 1.0,
+      "fatigue_threshold_prompts": 0.30,
+      "fatigue_error_penalty": 0.25,
+      "levels": [
+        { "name": "L0: Deterministic Baseline", "build_cost": 5000, "success_rate": 0.44, "tokens_latency_cost": 0.01, "p95_latency_sec": 0.2, "hitl_prompts_per_task": 0.16, "error_rate": 0.007, "canary_pass_rate": 1.0 },
+        { "name": "L1: Single LLM + Schema", "build_cost": 15000, "success_rate": 0.86, "tokens_latency_cost": 0.04, "p95_latency_sec": 1.0, "hitl_prompts_per_task": 0.07, "error_rate": 0.003, "canary_pass_rate": 0.97 },
+        { "name": "L2: Single Agent + Shield", "build_cost": 48000, "success_rate": 0.88, "tokens_latency_cost": 0.22, "p95_latency_sec": 3.4, "hitl_prompts_per_task": 0.09, "error_rate": 0.002, "canary_pass_rate": 0.98 },
+        { "name": "L3: Multi-Agent Harness", "build_cost": 115000, "success_rate": 0.90, "tokens_latency_cost": 0.78, "p95_latency_sec": 8.5, "hitl_prompts_per_task": 0.12, "error_rate": 0.0015, "canary_pass_rate": 0.96 }
+      ]
+    },
+    "education_feedback_l1": {
+      "workflow_name": "Education Course Feedback & Tagging (L1)",
+      "monthly_tasks": 40000,
+      "amortization_months": 12,
+      "business_value_per_success": 16.0,
+      "avg_error_incident_cost": 120.0,
+      "reviewer_hourly_rate": 40.0,
+      "avg_hitl_minutes": 1.0,
+      "fatigue_threshold_prompts": 0.30,
+      "fatigue_error_penalty": 0.25,
+      "levels": [
+        { "name": "L0: Deterministic Baseline", "build_cost": 5000, "success_rate": 0.45, "tokens_latency_cost": 0.01, "p95_latency_sec": 0.2, "hitl_prompts_per_task": 0.15, "error_rate": 0.006, "canary_pass_rate": 1.0 },
+        { "name": "L1: Single LLM + Schema", "build_cost": 16000, "success_rate": 0.86, "tokens_latency_cost": 0.05, "p95_latency_sec": 1.2, "hitl_prompts_per_task": 0.08, "error_rate": 0.004, "canary_pass_rate": 0.97 },
+        { "name": "L2: Single Agent + Shield", "build_cost": 55000, "success_rate": 0.89, "tokens_latency_cost": 0.28, "p95_latency_sec": 3.8, "hitl_prompts_per_task": 0.10, "error_rate": 0.002, "canary_pass_rate": 0.98 },
+        { "name": "L3: Multi-Agent Harness", "build_cost": 130000, "success_rate": 0.91, "tokens_latency_cost": 0.95, "p95_latency_sec": 9.0, "hitl_prompts_per_task": 0.14, "error_rate": 0.0015, "canary_pass_rate": 0.95 }
+      ]
+    },
+    "insurance_underwriting_l2": {
+      "workflow_name": "Insurance Commercial Underwriting Triage (L2)",
       "monthly_tasks": 10000,
       "amortization_months": 12,
-      "business_value_per_success": 40.0,
-      "avg_error_incident_cost": 2500.0,
+      "business_value_per_success": 65.0,
+      "avg_error_incident_cost": 900.0,
       "reviewer_hourly_rate": 75.0,
+      "avg_hitl_minutes": 2.0,
+      "fatigue_threshold_prompts": 0.25,
+      "fatigue_error_penalty": 0.35,
+      "levels": [
+        { "name": "L0: Deterministic Baseline", "build_cost": 8000, "success_rate": 0.55, "tokens_latency_cost": 0.01, "p95_latency_sec": 0.3, "hitl_prompts_per_task": 0.05, "error_rate": 0.004, "canary_pass_rate": 1.0 },
+        { "name": "L1: Single LLM + Schema", "build_cost": 22000, "success_rate": 0.74, "tokens_latency_cost": 0.10, "p95_latency_sec": 2.1, "hitl_prompts_per_task": 0.22, "error_rate": 0.008, "canary_pass_rate": 0.96 },
+        { "name": "L2: Single Agent + Shield", "build_cost": 55000, "success_rate": 0.88, "tokens_latency_cost": 0.35, "p95_latency_sec": 5.2, "hitl_prompts_per_task": 0.16, "error_rate": 0.002, "canary_pass_rate": 0.97 },
+        { "name": "L3: Multi-Agent Harness", "build_cost": 140000, "success_rate": 0.92, "tokens_latency_cost": 1.15, "p95_latency_sec": 12.5, "hitl_prompts_per_task": 0.24, "error_rate": 0.0015, "canary_pass_rate": 0.93 }
+      ]
+    },
+    "banking_ato_triage_l2": {
+      "workflow_name": "Banking Account-Takeover & Step-Up Shield (L2)",
+      "monthly_tasks": 55000,
+      "amortization_months": 12,
+      "business_value_per_success": 42.0,
+      "avg_error_incident_cost": 550.0,
+      "reviewer_hourly_rate": 68.0,
+      "avg_hitl_minutes": 1.8,
+      "fatigue_threshold_prompts": 0.25,
+      "fatigue_error_penalty": 0.35,
+      "levels": [
+        { "name": "L0: Deterministic Baseline", "build_cost": 12000, "success_rate": 0.56, "tokens_latency_cost": 0.01, "p95_latency_sec": 0.2, "hitl_prompts_per_task": 0.18, "error_rate": 0.005, "canary_pass_rate": 1.0 },
+        { "name": "L1: Single LLM + Schema", "build_cost": 28000, "success_rate": 0.74, "tokens_latency_cost": 0.09, "p95_latency_sec": 1.7, "hitl_prompts_per_task": 0.22, "error_rate": 0.007, "canary_pass_rate": 0.95 },
+        { "name": "L2: Single Agent + Shield", "build_cost": 68000, "success_rate": 0.89, "tokens_latency_cost": 0.31, "p95_latency_sec": 4.2, "hitl_prompts_per_task": 0.13, "error_rate": 0.002, "canary_pass_rate": 0.98 },
+        { "name": "L3: Multi-Agent Harness", "build_cost": 155000, "success_rate": 0.91, "tokens_latency_cost": 0.98, "p95_latency_sec": 10.2, "hitl_prompts_per_task": 0.19, "error_rate": 0.0016, "canary_pass_rate": 0.95 }
+      ]
+    },
+    "banking_chargebacks_l2": {
+      "workflow_name": "Banking Chargeback & Friendly-Fraud Shield (L2)",
+      "monthly_tasks": 45000,
+      "amortization_months": 12,
+      "business_value_per_success": 55.0,
+      "avg_error_incident_cost": 450.0,
+      "reviewer_hourly_rate": 65.0,
+      "avg_hitl_minutes": 2.0,
+      "fatigue_threshold_prompts": 0.25,
+      "fatigue_error_penalty": 0.35,
+      "levels": [
+        { "name": "L0: Deterministic Baseline", "build_cost": 12000, "success_rate": 0.52, "tokens_latency_cost": 0.01, "p95_latency_sec": 0.2, "hitl_prompts_per_task": 0.16, "error_rate": 0.006, "canary_pass_rate": 1.0 },
+        { "name": "L1: Single LLM + Schema", "build_cost": 30000, "success_rate": 0.71, "tokens_latency_cost": 0.09, "p95_latency_sec": 1.7, "hitl_prompts_per_task": 0.22, "error_rate": 0.007, "canary_pass_rate": 0.95 },
+        { "name": "L2: Single Agent + Shield", "build_cost": 72000, "success_rate": 0.89, "tokens_latency_cost": 0.34, "p95_latency_sec": 4.4, "hitl_prompts_per_task": 0.12, "error_rate": 0.002, "canary_pass_rate": 0.98 },
+        { "name": "L3: Multi-Agent Harness", "build_cost": 165000, "success_rate": 0.91, "tokens_latency_cost": 1.05, "p95_latency_sec": 10.8, "hitl_prompts_per_task": 0.17, "error_rate": 0.0018, "canary_pass_rate": 0.95 }
+      ]
+    },
+    "healthcare_upcoding_l2": {
+      "workflow_name": "Healthcare Claims & Upcoding Shield (L2)",
+      "monthly_tasks": 28000,
+      "amortization_months": 18,
+      "business_value_per_success": 95.0,
+      "avg_error_incident_cost": 1400.0,
+      "reviewer_hourly_rate": 85.0,
+      "avg_hitl_minutes": 2.5,
+      "fatigue_threshold_prompts": 0.22,
+      "fatigue_error_penalty": 0.40,
+      "levels": [
+        { "name": "L0: Deterministic Baseline", "build_cost": 16000, "success_rate": 0.50, "tokens_latency_cost": 0.02, "p95_latency_sec": 0.3, "hitl_prompts_per_task": 0.14, "error_rate": 0.005, "canary_pass_rate": 1.0 },
+        { "name": "L1: Single LLM + Schema", "build_cost": 38000, "success_rate": 0.69, "tokens_latency_cost": 0.12, "p95_latency_sec": 2.0, "hitl_prompts_per_task": 0.24, "error_rate": 0.006, "canary_pass_rate": 0.95 },
+        { "name": "L2: Single Agent + Shield", "build_cost": 92000, "success_rate": 0.87, "tokens_latency_cost": 0.44, "p95_latency_sec": 5.1, "hitl_prompts_per_task": 0.14, "error_rate": 0.0015, "canary_pass_rate": 0.98 },
+        { "name": "L3: Multi-Agent Harness", "build_cost": 205000, "success_rate": 0.90, "tokens_latency_cost": 1.38, "p95_latency_sec": 12.0, "hitl_prompts_per_task": 0.20, "error_rate": 0.0012, "canary_pass_rate": 0.95 }
+      ]
+    },
+    "healthcare_medtech_l2": {
+      "workflow_name": "Healthcare & MedTech DoctorBot Triage (L2)",
+      "monthly_tasks": 12000,
+      "amortization_months": 18,
+      "business_value_per_success": 110.0,
+      "avg_error_incident_cost": 2400.0,
+      "reviewer_hourly_rate": 90.0,
+      "avg_hitl_minutes": 2.5,
+      "fatigue_threshold_prompts": 0.20,
+      "fatigue_error_penalty": 0.45,
+      "levels": [
+        { "name": "L0: Deterministic Baseline", "build_cost": 14000, "success_rate": 0.52, "tokens_latency_cost": 0.02, "p95_latency_sec": 0.4, "hitl_prompts_per_task": 0.10, "error_rate": 0.003, "canary_pass_rate": 1.0 },
+        { "name": "L1: Single LLM + Schema", "build_cost": 36000, "success_rate": 0.74, "tokens_latency_cost": 0.14, "p95_latency_sec": 2.2, "hitl_prompts_per_task": 0.24, "error_rate": 0.006, "canary_pass_rate": 0.95 },
+        { "name": "L2: Single Agent + Shield", "build_cost": 88000, "success_rate": 0.88, "tokens_latency_cost": 0.46, "p95_latency_sec": 5.4, "hitl_prompts_per_task": 0.15, "error_rate": 0.0012, "canary_pass_rate": 0.98 },
+        { "name": "L3: Multi-Agent Harness", "build_cost": 195000, "success_rate": 0.92, "tokens_latency_cost": 1.45, "p95_latency_sec": 12.0, "hitl_prompts_per_task": 0.22, "error_rate": 0.0009, "canary_pass_rate": 0.95 }
+      ]
+    },
+    "voice_agents_l2": {
+      "workflow_name": "Voice Agents Retention & Routing (L2)",
+      "monthly_tasks": 60000,
+      "amortization_months": 12,
+      "business_value_per_success": 28.0,
+      "avg_error_incident_cost": 180.0,
+      "reviewer_hourly_rate": 45.0,
+      "avg_hitl_minutes": 1.2,
+      "fatigue_threshold_prompts": 0.30,
+      "fatigue_error_penalty": 0.30,
+      "levels": [
+        { "name": "L0: Deterministic Baseline", "build_cost": 10000, "success_rate": 0.42, "tokens_latency_cost": 0.03, "p95_latency_sec": 0.6, "hitl_prompts_per_task": 0.20, "error_rate": 0.008, "canary_pass_rate": 1.0 },
+        { "name": "L1: Single LLM + Schema", "build_cost": 25000, "success_rate": 0.68, "tokens_latency_cost": 0.16, "p95_latency_sec": 1.4, "hitl_prompts_per_task": 0.18, "error_rate": 0.010, "canary_pass_rate": 0.95 },
+        { "name": "L2: Single Agent + Shield", "build_cost": 60000, "success_rate": 0.84, "tokens_latency_cost": 0.38, "p95_latency_sec": 2.1, "hitl_prompts_per_task": 0.12, "error_rate": 0.004, "canary_pass_rate": 0.97 },
+        { "name": "L3: Multi-Agent Harness", "build_cost": 135000, "success_rate": 0.89, "tokens_latency_cost": 0.95, "p95_latency_sec": 4.2, "hitl_prompts_per_task": 0.19, "error_rate": 0.003, "canary_pass_rate": 0.93 }
+      ]
+    },
+    "education_tutoring_l2": {
+      "workflow_name": "EdTech Adaptive Tutoring & Rubric Shield (L2)",
+      "monthly_tasks": 35000,
+      "amortization_months": 12,
+      "business_value_per_success": 26.0,
+      "avg_error_incident_cost": 160.0,
+      "reviewer_hourly_rate": 45.0,
+      "avg_hitl_minutes": 1.5,
+      "fatigue_threshold_prompts": 0.28,
+      "fatigue_error_penalty": 0.30,
+      "levels": [
+        { "name": "L0: Deterministic Baseline", "build_cost": 9000, "success_rate": 0.46, "tokens_latency_cost": 0.01, "p95_latency_sec": 0.3, "hitl_prompts_per_task": 0.18, "error_rate": 0.006, "canary_pass_rate": 1.0 },
+        { "name": "L1: Single LLM + Schema", "build_cost": 24000, "success_rate": 0.68, "tokens_latency_cost": 0.08, "p95_latency_sec": 1.6, "hitl_prompts_per_task": 0.20, "error_rate": 0.008, "canary_pass_rate": 0.95 },
+        { "name": "L2: Single Agent + Shield", "build_cost": 58000, "success_rate": 0.86, "tokens_latency_cost": 0.32, "p95_latency_sec": 4.0, "hitl_prompts_per_task": 0.12, "error_rate": 0.0025, "canary_pass_rate": 0.98 },
+        { "name": "L3: Multi-Agent Harness", "build_cost": 135000, "success_rate": 0.89, "tokens_latency_cost": 0.95, "p95_latency_sec": 9.8, "hitl_prompts_per_task": 0.18, "error_rate": 0.002, "canary_pass_rate": 0.95 }
+      ]
+    },
+    "insurance_siu_rings": {
+      "workflow_name": "Insurance SIU Fraud Rings & Media Forensics (L3)",
+      "monthly_tasks": 14000,
+      "amortization_months": 12,
+      "business_value_per_success": 240.0,
+      "avg_error_incident_cost": 1200.0,
+      "reviewer_hourly_rate": 95.0,
+      "avg_hitl_minutes": 4.0,
+      "fatigue_threshold_prompts": 0.22,
+      "fatigue_error_penalty": 0.40,
+      "levels": [
+        { "name": "L0: Deterministic Baseline", "build_cost": 14000, "success_rate": 0.32, "tokens_latency_cost": 0.02, "p95_latency_sec": 0.4, "hitl_prompts_per_task": 0.36, "error_rate": 0.012, "canary_pass_rate": 1.0 },
+        { "name": "L1: Single LLM + Schema", "build_cost": 35000, "success_rate": 0.49, "tokens_latency_cost": 0.14, "p95_latency_sec": 2.3, "hitl_prompts_per_task": 0.31, "error_rate": 0.009, "canary_pass_rate": 0.94 },
+        { "name": "L2: Single Agent + Shield", "build_cost": 85000, "success_rate": 0.66, "tokens_latency_cost": 0.46, "p95_latency_sec": 5.8, "hitl_prompts_per_task": 0.22, "error_rate": 0.004, "canary_pass_rate": 0.96 },
+        { "name": "L3: Multi-Agent Harness", "build_cost": 165000, "success_rate": 0.89, "tokens_latency_cost": 1.12, "p95_latency_sec": 12.5, "hitl_prompts_per_task": 0.10, "error_rate": 0.0015, "canary_pass_rate": 0.98 }
+      ]
+    },
+    "healthcare_provider_rings": {
+      "workflow_name": "Healthcare Provider Billing Rings & Phantom Claims (L3)",
+      "monthly_tasks": 10000,
+      "amortization_months": 18,
+      "business_value_per_success": 310.0,
+      "avg_error_incident_cost": 1800.0,
+      "reviewer_hourly_rate": 105.0,
+      "avg_hitl_minutes": 4.5,
+      "fatigue_threshold_prompts": 0.20,
+      "fatigue_error_penalty": 0.45,
+      "levels": [
+        { "name": "L0: Deterministic Baseline", "build_cost": 18000, "success_rate": 0.30, "tokens_latency_cost": 0.02, "p95_latency_sec": 0.5, "hitl_prompts_per_task": 0.38, "error_rate": 0.011, "canary_pass_rate": 1.0 },
+        { "name": "L1: Single LLM + Schema", "build_cost": 42000, "success_rate": 0.47, "tokens_latency_cost": 0.16, "p95_latency_sec": 2.6, "hitl_prompts_per_task": 0.33, "error_rate": 0.008, "canary_pass_rate": 0.94 },
+        { "name": "L2: Single Agent + Shield", "build_cost": 98000, "success_rate": 0.64, "tokens_latency_cost": 0.52, "p95_latency_sec": 6.4, "hitl_prompts_per_task": 0.24, "error_rate": 0.0035, "canary_pass_rate": 0.96 },
+        { "name": "L3: Multi-Agent Harness", "build_cost": 190000, "success_rate": 0.87, "tokens_latency_cost": 1.30, "p95_latency_sec": 14.0, "hitl_prompts_per_task": 0.11, "error_rate": 0.0012, "canary_pass_rate": 0.98 }
+      ]
+    },
+    "banking_synthetic_mule": {
+      "workflow_name": "Banking Synthetic ID, Mule Networks & SARs (L3)",
+      "monthly_tasks": 22000,
+      "amortization_months": 12,
+      "business_value_per_success": 190.0,
+      "avg_error_incident_cost": 950.0,
+      "reviewer_hourly_rate": 85.0,
+      "avg_hitl_minutes": 3.5,
+      "fatigue_threshold_prompts": 0.22,
+      "fatigue_error_penalty": 0.40,
+      "levels": [
+        { "name": "L0: Deterministic Baseline", "build_cost": 15000, "success_rate": 0.36, "tokens_latency_cost": 0.02, "p95_latency_sec": 0.3, "hitl_prompts_per_task": 0.34, "error_rate": 0.010, "canary_pass_rate": 1.0 },
+        { "name": "L1: Single LLM + Schema", "build_cost": 36000, "success_rate": 0.53, "tokens_latency_cost": 0.13, "p95_latency_sec": 2.0, "hitl_prompts_per_task": 0.29, "error_rate": 0.008, "canary_pass_rate": 0.95 },
+        { "name": "L2: Single Agent + Shield", "build_cost": 88000, "success_rate": 0.70, "tokens_latency_cost": 0.44, "p95_latency_sec": 5.0, "hitl_prompts_per_task": 0.20, "error_rate": 0.003, "canary_pass_rate": 0.97 },
+        { "name": "L3: Multi-Agent Harness", "build_cost": 175000, "success_rate": 0.90, "tokens_latency_cost": 1.08, "p95_latency_sec": 11.2, "hitl_prompts_per_task": 0.10, "error_rate": 0.0012, "canary_pass_rate": 0.98 }
+      ]
+    },
+    "banking_tbml_trade": {
+      "workflow_name": "Trade-Based Money Laundering (TBML) Audit (L3)",
+      "monthly_tasks": 6500,
+      "amortization_months": 18,
+      "business_value_per_success": 420.0,
+      "avg_error_incident_cost": 3200.0,
+      "reviewer_hourly_rate": 115.0,
+      "avg_hitl_minutes": 5.0,
+      "fatigue_threshold_prompts": 0.18,
+      "fatigue_error_penalty": 0.45,
+      "levels": [
+        { "name": "L0: Deterministic Baseline", "build_cost": 20000, "success_rate": 0.28, "tokens_latency_cost": 0.03, "p95_latency_sec": 0.6, "hitl_prompts_per_task": 0.40, "error_rate": 0.009, "canary_pass_rate": 1.0 },
+        { "name": "L1: Single LLM + Schema", "build_cost": 48000, "success_rate": 0.45, "tokens_latency_cost": 0.18, "p95_latency_sec": 2.9, "hitl_prompts_per_task": 0.34, "error_rate": 0.007, "canary_pass_rate": 0.93 },
+        { "name": "L2: Single Agent + Shield", "build_cost": 110000, "success_rate": 0.63, "tokens_latency_cost": 0.62, "p95_latency_sec": 7.0, "hitl_prompts_per_task": 0.23, "error_rate": 0.0025, "canary_pass_rate": 0.96 },
+        { "name": "L3: Multi-Agent Harness", "build_cost": 225000, "success_rate": 0.86, "tokens_latency_cost": 1.55, "p95_latency_sec": 15.5, "hitl_prompts_per_task": 0.11, "error_rate": 0.001, "canary_pass_rate": 0.98 }
+      ]
+    },
+    "travel_disruption_l3": {
+      "workflow_name": "Travel Disruption & Rebooking Desk (L3)",
+      "monthly_tasks": 18000,
+      "amortization_months": 12,
+      "business_value_per_success": 145.0,
+      "avg_error_incident_cost": 700.0,
+      "reviewer_hourly_rate": 55.0,
+      "avg_hitl_minutes": 2.5,
+      "fatigue_threshold_prompts": 0.25,
+      "fatigue_error_penalty": 0.35,
+      "levels": [
+        { "name": "L0: Deterministic Baseline", "build_cost": 12000, "success_rate": 0.35, "tokens_latency_cost": 0.02, "p95_latency_sec": 0.5, "hitl_prompts_per_task": 0.35, "error_rate": 0.012, "canary_pass_rate": 1.0 },
+        { "name": "L1: Single LLM + Schema", "build_cost": 30000, "success_rate": 0.52, "tokens_latency_cost": 0.14, "p95_latency_sec": 2.2, "hitl_prompts_per_task": 0.30, "error_rate": 0.010, "canary_pass_rate": 0.94 },
+        { "name": "L2: Single Agent + Shield", "build_cost": 75000, "success_rate": 0.68, "tokens_latency_cost": 0.42, "p95_latency_sec": 5.5, "hitl_prompts_per_task": 0.22, "error_rate": 0.005, "canary_pass_rate": 0.96 },
+        { "name": "L3: Multi-Agent Harness", "build_cost": 145000, "success_rate": 0.88, "tokens_latency_cost": 0.92, "p95_latency_sec": 11.0, "hitl_prompts_per_task": 0.11, "error_rate": 0.002, "canary_pass_rate": 0.98 }
+      ]
+    },
+    "hotels_rfp_l3": {
+      "workflow_name": "Hotels Group RFP, Rate Parity & Ops (L3)",
+      "monthly_tasks": 12000,
+      "amortization_months": 12,
+      "business_value_per_success": 210.0,
+      "avg_error_incident_cost": 1100.0,
+      "reviewer_hourly_rate": 65.0,
       "avg_hitl_minutes": 3.0,
       "fatigue_threshold_prompts": 0.25,
       "fatigue_error_penalty": 0.35,
       "levels": [
-        {
-          "name": "L0: Deterministic Baseline",
-          "build_cost": 8000,
-          "success_rate": 0.55,
-          "tokens_latency_cost": 0.01,
-          "p95_latency_sec": 0.3,
-          "hitl_prompts_per_task": 0.05,
-          "error_rate": 0.012,
-          "canary_pass_rate": 1.0
-        },
-        {
-          "name": "L1: Single LLM + Schema",
-          "build_cost": 22000,
-          "success_rate": 0.74,
-          "tokens_latency_cost": 0.1,
-          "p95_latency_sec": 2.1,
-          "hitl_prompts_per_task": 0.22,
-          "error_rate": 0.035,
-          "canary_pass_rate": 0.96
-        },
-        {
-          "name": "L2: Single Agent + Shield",
-          "build_cost": 55000,
-          "success_rate": 0.86,
-          "tokens_latency_cost": 0.38,
-          "p95_latency_sec": 5.8,
-          "hitl_prompts_per_task": 0.18,
-          "error_rate": 0.009,
-          "canary_pass_rate": 0.95
-        },
-        {
-          "name": "L3: Multi-Agent Harness",
-          "build_cost": 140000,
-          "success_rate": 0.9,
-          "tokens_latency_cost": 1.45,
-          "p95_latency_sec": 14.5,
-          "hitl_prompts_per_task": 0.34,
-          "error_rate": 0.006,
-          "canary_pass_rate": 0.88
-        }
-      ]
-    },
-    "banking": {
-      "workflow_name": "Banking Credit & Fraud Dispute Triage",
-      "monthly_tasks": 30000,
-      "amortization_months": 12,
-      "business_value_per_success": 32.0,
-      "avg_error_incident_cost": 1800.0,
-      "reviewer_hourly_rate": 70.0,
-      "avg_hitl_minutes": 2.5,
-      "fatigue_threshold_prompts": 0.25,
-      "fatigue_error_penalty": 0.4,
-      "levels": [
-        {
-          "name": "L0: Deterministic Baseline",
-          "build_cost": 12000,
-          "success_rate": 0.6,
-          "tokens_latency_cost": 0.01,
-          "p95_latency_sec": 0.2,
-          "hitl_prompts_per_task": 0.06,
-          "error_rate": 0.011,
-          "canary_pass_rate": 1.0
-        },
-        {
-          "name": "L1: Single LLM + Schema",
-          "build_cost": 28000,
-          "success_rate": 0.78,
-          "tokens_latency_cost": 0.09,
-          "p95_latency_sec": 1.9,
-          "hitl_prompts_per_task": 0.24,
-          "error_rate": 0.028,
-          "canary_pass_rate": 0.95
-        },
-        {
-          "name": "L2: Single Agent + Shield",
-          "build_cost": 65000,
-          "success_rate": 0.88,
-          "tokens_latency_cost": 0.34,
-          "p95_latency_sec": 4.9,
-          "hitl_prompts_per_task": 0.17,
-          "error_rate": 0.007,
-          "canary_pass_rate": 0.96
-        },
-        {
-          "name": "L3: Multi-Agent Harness",
-          "build_cost": 150000,
-          "success_rate": 0.91,
-          "tokens_latency_cost": 1.25,
-          "p95_latency_sec": 12.0,
-          "hitl_prompts_per_task": 0.3,
-          "error_rate": 0.005,
-          "canary_pass_rate": 0.9
-        }
-      ]
-    },
-    "voice_agents": {
-      "workflow_name": "Voice Agents Inbound Retention & Routing",
-      "monthly_tasks": 60000,
-      "amortization_months": 12,
-      "business_value_per_success": 18.0,
-      "avg_error_incident_cost": 350.0,
-      "reviewer_hourly_rate": 45.0,
-      "avg_hitl_minutes": 1.5,
-      "fatigue_threshold_prompts": 0.3,
-      "fatigue_error_penalty": 0.3,
-      "levels": [
-        {
-          "name": "L0: Deterministic Baseline",
-          "build_cost": 10000,
-          "success_rate": 0.42,
-          "tokens_latency_cost": 0.03,
-          "p95_latency_sec": 0.6,
-          "hitl_prompts_per_task": 0.25,
-          "error_rate": 0.025,
-          "canary_pass_rate": 1.0
-        },
-        {
-          "name": "L1: Single LLM + Schema",
-          "build_cost": 25000,
-          "success_rate": 0.66,
-          "tokens_latency_cost": 0.18,
-          "p95_latency_sec": 1.4,
-          "hitl_prompts_per_task": 0.22,
-          "error_rate": 0.042,
-          "canary_pass_rate": 0.93
-        },
-        {
-          "name": "L2: Single Agent + Shield",
-          "build_cost": 60000,
-          "success_rate": 0.8,
-          "tokens_latency_cost": 0.46,
-          "p95_latency_sec": 2.2,
-          "hitl_prompts_per_task": 0.15,
-          "error_rate": 0.014,
-          "canary_pass_rate": 0.95
-        },
-        {
-          "name": "L3: Multi-Agent Harness",
-          "build_cost": 135000,
-          "success_rate": 0.85,
-          "tokens_latency_cost": 1.35,
-          "p95_latency_sec": 4.8,
-          "hitl_prompts_per_task": 0.26,
-          "error_rate": 0.01,
-          "canary_pass_rate": 0.89
-        }
-      ]
-    },
-    "oil_gas": {
-      "workflow_name": "Oil & Gas Permit & Maintenance Triage",
-      "monthly_tasks": 4000,
-      "amortization_months": 18,
-      "business_value_per_success": 120.0,
-      "avg_error_incident_cost": 18000.0,
-      "reviewer_hourly_rate": 110.0,
-      "avg_hitl_minutes": 6.0,
-      "fatigue_threshold_prompts": 0.18,
-      "fatigue_error_penalty": 0.55,
-      "levels": [
-        {
-          "name": "L0: Deterministic Baseline",
-          "build_cost": 18000,
-          "success_rate": 0.48,
-          "tokens_latency_cost": 0.02,
-          "p95_latency_sec": 0.5,
-          "hitl_prompts_per_task": 0.12,
-          "error_rate": 0.01,
-          "canary_pass_rate": 1.0
-        },
-        {
-          "name": "L1: Single LLM + Schema",
-          "build_cost": 40000,
-          "success_rate": 0.68,
-          "tokens_latency_cost": 0.16,
-          "p95_latency_sec": 2.8,
-          "hitl_prompts_per_task": 0.32,
-          "error_rate": 0.026,
-          "canary_pass_rate": 0.92
-        },
-        {
-          "name": "L2: Single Agent + Shield",
-          "build_cost": 95000,
-          "success_rate": 0.82,
-          "tokens_latency_cost": 0.6,
-          "p95_latency_sec": 6.5,
-          "hitl_prompts_per_task": 0.2,
-          "error_rate": 0.004,
-          "canary_pass_rate": 0.97
-        },
-        {
-          "name": "L3: Multi-Agent Harness",
-          "build_cost": 210000,
-          "success_rate": 0.87,
-          "tokens_latency_cost": 2.1,
-          "p95_latency_sec": 16.0,
-          "hitl_prompts_per_task": 0.38,
-          "error_rate": 0.003,
-          "canary_pass_rate": 0.85
-        }
-      ]
-    },
-    "auto_finance": {
-      "workflow_name": "Car Financing & Buying Underwriting",
-      "monthly_tasks": 15000,
-      "amortization_months": 12,
-      "business_value_per_success": 55.0,
-      "avg_error_incident_cost": 1400.0,
-      "reviewer_hourly_rate": 58.0,
-      "avg_hitl_minutes": 2.5,
-      "fatigue_threshold_prompts": 0.25,
-      "fatigue_error_penalty": 0.32,
-      "levels": [
-        {
-          "name": "L0: Deterministic Baseline",
-          "build_cost": 9000,
-          "success_rate": 0.62,
-          "tokens_latency_cost": 0.01,
-          "p95_latency_sec": 0.3,
-          "hitl_prompts_per_task": 0.08,
-          "error_rate": 0.015,
-          "canary_pass_rate": 1.0
-        },
-        {
-          "name": "L1: Single LLM + Schema",
-          "build_cost": 24000,
-          "success_rate": 0.79,
-          "tokens_latency_cost": 0.08,
-          "p95_latency_sec": 1.7,
-          "hitl_prompts_per_task": 0.2,
-          "error_rate": 0.03,
-          "canary_pass_rate": 0.96
-        },
-        {
-          "name": "L2: Single Agent + Shield",
-          "build_cost": 52000,
-          "success_rate": 0.89,
-          "tokens_latency_cost": 0.31,
-          "p95_latency_sec": 4.4,
-          "hitl_prompts_per_task": 0.14,
-          "error_rate": 0.008,
-          "canary_pass_rate": 0.96
-        },
-        {
-          "name": "L3: Multi-Agent Harness",
-          "build_cost": 125000,
-          "success_rate": 0.92,
-          "tokens_latency_cost": 1.15,
-          "p95_latency_sec": 11.0,
-          "hitl_prompts_per_task": 0.29,
-          "error_rate": 0.006,
-          "canary_pass_rate": 0.91
-        }
-      ]
-    },
-    "healthcare_medtech": {
-      "workflow_name": "Healthcare & MedTech Intake / DoctorBot Triage",
-      "monthly_tasks": 12000,
-      "amortization_months": 18,
-      "business_value_per_success": 48.0,
-      "avg_error_incident_cost": 9500.0,
-      "reviewer_hourly_rate": 90.0,
-      "avg_hitl_minutes": 4.0,
-      "fatigue_threshold_prompts": 0.2,
-      "fatigue_error_penalty": 0.5,
-      "levels": [
-        {
-          "name": "L0: Deterministic Baseline",
-          "build_cost": 14000,
-          "success_rate": 0.52,
-          "tokens_latency_cost": 0.02,
-          "p95_latency_sec": 0.4,
-          "hitl_prompts_per_task": 0.1,
-          "error_rate": 0.009,
-          "canary_pass_rate": 1.0
-        },
-        {
-          "name": "L1: Single LLM + Schema",
-          "build_cost": 36000,
-          "success_rate": 0.72,
-          "tokens_latency_cost": 0.14,
-          "p95_latency_sec": 2.3,
-          "hitl_prompts_per_task": 0.3,
-          "error_rate": 0.024,
-          "canary_pass_rate": 0.94
-        },
-        {
-          "name": "L2: Single Agent + Shield",
-          "build_cost": 88000,
-          "success_rate": 0.85,
-          "tokens_latency_cost": 0.52,
-          "p95_latency_sec": 5.9,
-          "hitl_prompts_per_task": 0.19,
-          "error_rate": 0.004,
-          "canary_pass_rate": 0.98
-        },
-        {
-          "name": "L3: Multi-Agent Harness",
-          "build_cost": 195000,
-          "success_rate": 0.89,
-          "tokens_latency_cost": 1.75,
-          "p95_latency_sec": 14.0,
-          "hitl_prompts_per_task": 0.36,
-          "error_rate": 0.003,
-          "canary_pass_rate": 0.89
-        }
+        { "name": "L0: Deterministic Baseline", "build_cost": 10000, "success_rate": 0.40, "tokens_latency_cost": 0.02, "p95_latency_sec": 0.4, "hitl_prompts_per_task": 0.30, "error_rate": 0.010, "canary_pass_rate": 1.0 },
+        { "name": "L1: Single LLM + Schema", "build_cost": 28000, "success_rate": 0.56, "tokens_latency_cost": 0.12, "p95_latency_sec": 2.0, "hitl_prompts_per_task": 0.26, "error_rate": 0.009, "canary_pass_rate": 0.95 },
+        { "name": "L2: Single Agent + Shield", "build_cost": 70000, "success_rate": 0.70, "tokens_latency_cost": 0.38, "p95_latency_sec": 5.0, "hitl_prompts_per_task": 0.20, "error_rate": 0.004, "canary_pass_rate": 0.96 },
+        { "name": "L3: Multi-Agent Harness", "build_cost": 135000, "success_rate": 0.90, "tokens_latency_cost": 0.88, "p95_latency_sec": 9.8, "hitl_prompts_per_task": 0.10, "error_rate": 0.0015, "canary_pass_rate": 0.98 }
       ]
     }
   }
