@@ -48,12 +48,53 @@ boundaries** of that architecture (the orchestrator, the policy shield, and
 standing-rule persistence). 
 Commercial ROI/cost-impact benchmarking of these same failure modes is documented in [`docs/roi_benchmarking.md`](docs/roi_benchmarking.md).
 
+# Agent Harness Stress Tests & ROI Calculator
+
+Evaluate AI agent harnesses across **L0–L3**—from deterministic rules (`L0`) and single-pass schema extraction (`L1`) to shielded single agents (`L2`) and multi-agent investigation harnesses (`L3`)—with live economics, reviewer fatigue coupling, and canary trap checks.
+
 ## ROI Calculator & Multi-Domain Benchmarks
 
-* **Interactive Calculator:** Open `docs/roi-calculator.html` (or serve the repo locally via `python -m http.server 8000`) and hover or drag across any control for plain-English explanations.
-* **Single Source of Truth:** All six domain presets live in `workflows/generic_workflow.json` (`insurance`, `banking`, `voice_agents`, `oil_gas`, `auto_finance`, `healthcare_medtech`).
-* **Benchmarking Notes:** See [docs/roi_benchmarking.md](docs/roi_benchmarking.md) for tier definitions, scenario assumptions, and fatigue/canary rules.
+* **Interactive Calculator:** Open `docs/roi-calculator.html` (or serve the repo locally via `python -m http.server 8000`) and hover or drag across any control for plain-English explanations—or visit the hosted calculator at `https://namitsehgal.com/agent-harness-stress-tests/roi-calculator.html`.
+* **Single Source of Truth:** All 20 workflow presets (`v4.0`) live in `workflows/generic_workflow.json`, defaulting to `insurance_siu_rings`.
+* **Benchmarking Notes:** See `docs/roi_benchmarking.md` for tier definitions, generalized parameter explanations, and scenario coverage.
 
+## Use Cases & Tier Fit (`workflows/generic_workflow.json` v4.0)
+
+### L0: Deterministic Baseline (Rules, SQL, Watchlists, Math)
+* `fraud_sanctions_l0` — Sanctions, OFAC & Duplicate ID Gate
+* `banking_card_velocity_l0` — Banking Card Velocity & BIN Blocks
+* `payroll_tax_l0` — Payroll Tax Withholding & Payslips
+* `hotels_folio_tax_l0` — Hotel Folio Math & City Tax Rules
+* `education_credits_l0` — University Degree & Credit Audit
+
+### L1: Single LLM + Schema (Extraction, Tagging & Completeness)
+* `insurance_fnol_triage_l1` — Insurance FNOL Completeness & Routing
+* `healthcare_dup_invoice_l1` — Healthcare Duplicate Invoice & NPI Check
+* `hotels_review_routing_l1` — Hotel Guest Review Sentiment & Routing
+* `education_feedback_l1` — Education Course Feedback & Tagging
+
+### L2: Single Agent + Shield (Guarded Triage & Fraud Screening)
+* `insurance_underwriting_l2` — Insurance Commercial Underwriting Triage
+* `banking_ato_triage_l2` — Banking Account-Takeover & Step-Up Shield
+* `banking_chargebacks_l2` — Banking Chargeback & Friendly-Fraud Shield
+* `healthcare_upcoding_l2` — Healthcare Claims & Upcoding Shield
+* `healthcare_medtech_l2` — Healthcare & MedTech DoctorBot Triage
+* `voice_agents_l2` — Voice Agents Retention & Routing
+* `education_tutoring_l2` — EdTech Adaptive Tutoring & Rubric Shield
+
+### L3: Multi-Agent Harness (Cross-Signal Reconciliation & Investigations)
+* `insurance_siu_rings` — Insurance SIU Fraud Rings & Media Forensics *(default)*
+* `healthcare_provider_rings` — Healthcare Provider Billing Rings & Phantom Claims
+* `banking_synthetic_mule` — Banking Synthetic ID, Mule Networks & SARs
+* `banking_tbml_trade` — Trade-Based Money Laundering (TBML) Audit
+* `travel_disruption_l3` — Travel Disruption & Rebooking Desk
+* `hotels_rfp_l3` — Hotels Group RFP, Rate Parity & Ops
+
+## Workflow
+
+1. **Calibrate assumptions:** Switch presets in `docs/roi-calculator.html` or edit `workflows/generic_workflow.json` to match your volume, incident loss, and reviewer rate.
+2. **Ground top-tier metrics:** Upload a stress-test `report.json` to replace guessed `Err%`, `HITL/T`, and `Canary%` values.
+3. **Export & share:** Download `workflow_roi_config.json` to compare scenarios or review trade-offs against `docs/roi_benchmarking.md`.
 ## Quickstart
 
 ### 1. Install
