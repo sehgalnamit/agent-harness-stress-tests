@@ -64,11 +64,3 @@ This guide explains how to evaluate AI agent harnesses across **L0–L3** using 
 * **L1 (Single LLM + Schema):** `insurance_fnol_triage_l1`, `healthcare_dup_invoice_l1`, `hotels_review_routing_l1`, `education_feedback_l1`
 * **L2 (Single Agent + Shield):** `insurance_underwriting_l2`, `banking_ato_triage_l2`, `banking_chargebacks_l2`, `healthcare_upcoding_l2`, `healthcare_medtech_l2`, `voice_agents_l2`, `education_tutoring_l2`
 * **L3 (Multi-Agent Harness):** `insurance_siu_rings` *(default)*, `healthcare_provider_rings`, `banking_synthetic_mule`, `banking_tbml_trade`, `travel_disruption_l3`, `hotels_rfp_l3`
-
----
-
-## 4. Producer vs. Critic Rules for Fraud & Governance
-
-1. **Calibration prevents "all-red" false negatives:** Pair `Err%` with the *actual* cost of an undetected mistake on that rung rather than worst-case catastrophic losses on raw triage errors.
-2. **No "miracle L3" assumptions:** Verify `L3` against real stress-test `report.json` outputs—especially `HITL/T`, `Canary%`, and `p95`—before approving build spend.
-3. **Alerts ≠ investigations; AI ≠ final adverse action:** In insurance, healthcare, and banking fraud, keep deterministic gates for hard blocks, use harnesses to assemble cited evidence, and preserve human sign-off and audit trails.
