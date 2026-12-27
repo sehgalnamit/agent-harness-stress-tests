@@ -1,0 +1,53 @@
+{
+  "workflow_name": "Generic Enterprise Workflow",
+  "monthly_tasks": 10000,
+  "amortization_months": 12,
+  "business_value_per_success": 40.0,
+  "avg_error_incident_cost": 250.0,
+  "reviewer_hourly_rate": 60.0,
+  "avg_hitl_minutes": 2.0,
+  "fatigue_threshold_prompts": 0.25,
+  "fatigue_error_penalty": 0.35,
+  "levels": [
+    {
+      "name": "L0: Deterministic Baseline",
+      "build_cost": 5000,
+      "success_rate": 0.62,
+      "tokens_latency_cost": 0.01,
+      "p95_latency_sec": 0.2,
+      "hitl_prompts_per_task": 0.0,
+      "error_rate": 0.005,
+      "canary_pass_rate": 1.0
+    },
+    {
+      "name": "L1: Single LLM + Schema",
+      "build_cost": 15000,
+      "success_rate": 0.80,
+      "tokens_latency_cost": 0.08,
+      "p95_latency_sec": 1.8,
+      "hitl_prompts_per_task": 0.15,
+      "error_rate": 0.030,
+      "canary_pass_rate": 1.0
+    },
+    {
+      "name": "L2: Single Agent + Shield",
+      "build_cost": 45000,
+      "success_rate": 0.89,
+      "tokens_latency_cost": 0.35,
+      "p95_latency_sec": 5.5,
+      "hitl_prompts_per_task": 0.20,
+      "error_rate": 0.006,
+      "canary_pass_rate": 0.95
+    },
+    {
+      "name": "L3: Multi-Agent Harness",
+      "build_cost": 120000,
+      "success_rate": 0.92,
+      "tokens_latency_cost": 1.40,
+      "p95_latency_sec": 14.0,
+      "hitl_prompts_per_task": 0.35,
+      "error_rate": 0.004,
+      "canary_pass_rate": 0.90
+    }
+  ]
+}
