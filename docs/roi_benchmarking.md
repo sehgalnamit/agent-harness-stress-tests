@@ -1,6 +1,6 @@
 # ROI Benchmarking Guide
 
-This guide explains how to evaluate AI agent harnesses across **L0–L3** using `workflows/generic_workflow.json` (`v4.0`, 20 workflows) as the single source of truth and `roi-calculator.html` for interactive what-if testing.
+This guide explains how to evaluate AI agent harnesses across **L0–L3** using `workflows/generic_workflow.json` (`v4.0`, 20 workflows) as the single source of truth and `docs/roi-calculator.html` for interactive what-if testing.
 
 ---
 
@@ -60,7 +60,6 @@ This guide explains how to evaluate AI agent harnesses across **L0–L3** using 
 
 ## 3. Core Formulas
 
-```text
 Net Value per Task = (delta_success_lift * business_value) - (C_tokens_latency + C_HITL_review + E_error_incident_loss_adj + C_build_amortized)
 
 dLift = Succ%_current - Succ%_previous
@@ -71,3 +70,55 @@ ErrLoss = (AdjErr% / 100) * avg_error_incident_cost
 Build/T = build_cost / (monthly_tasks * amortization_months)
 Net/Task = Gross - (Tok/Lat + HITL + ErrLoss + Build/T)
 Monthly = Net/Task * monthly_tasks
+
+- `L0` is the baseline reference (`dLift` and `Net/Task` are not evaluated as incremental lift against itself).
+
+---
+
+## 4. Interpreting Results & Avoiding Traps
+
+- **The "All-Red" / Baseline Trap:** If `L0` already achieves high accuracy (e.g., sanctions or payroll), `dLift` for `L1–L3` is near zero and incremental ROI will be negative. Stay on `L0`.
+- **Fatigue & Canary Coupling:** Treat `HITL` and `ErrLoss` as coupled. Once approval prompts exceed `Fatigue Threshold`, reviewers can rubber-stamp decisions while `Canary%` drops—pushing `AdjErr%` up even if review minutes flatten.
+- **Downgrade Triggers (L3 back to L2/L1):** Demote a multi-agent design when a deterministic shield or single-pass schema captures most of the `dLift` without the multi-hop latency, `HITL/T` queue tax, or `Build/T` burden.
+
+---
+
+## 5. Grounding With Stress-Test Artifacts
+
+1. Start from a `v4.0` preset in `workflows/generic_workflow.json` or `docs/roi-calculator.html`.
+2. Replace guessed `Err%`, `HITL/T`, and `Canary%` figures by loading a harness `report.json` (pairing approval counts with human override rates and seeded canary traps where possible).
+3. Export `workflow_roi_config.json` to archive assumptions alongside architecture decision records.
+
+---
+
+## 6. Catalog Coverage (`workflows/generic_workflow.json` v4.0 — All 20 Use Cases)
+
+### L0: Deterministic Baseline (Rules, SQL, Watchlists, Math)
+- `fraud_sanctions_l0` — Sanctions, OFAC & Duplicate ID Gate (L0)
+- `banking_card_velocity_l0` — Banking Card Velocity & BIN Blocks (L0)
+- `payroll_tax_l0` — Payroll Tax Withholding & Payslips (L0)
+- `hotels_folio_tax_l0` — Hotel Folio Math & City Tax Rules (L0)
+- `education_credits_l0` — University Degree & Credit Audit (L0)
+
+### L1: Single LLM + Schema (Extraction, Tagging & Completeness)
+- `insurance_fnol_triage_l1` — Insurance FNOL Completeness & Routing (L1)
+- `healthcare_dup_invoice_l1` — Healthcare Duplicate Invoice & NPI Check (L1)
+- `hotels_review_routing_l1` — Hotel Guest Review Sentiment & Routing (L1)
+- `education_feedback_l1` — Education Course Feedback & Tagging (L1)
+
+### L2: Single Agent + Shield (Guarded Triage & Fraud Screening)
+- `insurance_underwriting_l2` — Insurance Commercial Underwriting Triage (L2)
+- `banking_ato_triage_l2` — Banking Account-Takeover & Step-Up Shield (L2)
+- `banking_chargebacks_l2` — Banking Chargeback & Friendly-Fraud Shield (L2)
+- `healthcare_upcoding_l2` — Healthcare Claims & Upcoding Shield (L2)
+- `healthcare_medtech_l2` — Healthcare & MedTech DoctorBot Triage (L2)
+- `voice_agents_l2` — Voice Agents Retention & Routing (L2)
+- `education_tutoring_l2` — EdTech Adaptive Tutoring & Rubric Shield (L2)
+
+### L3: Multi-Agent Harness (Cross-Signal Reconciliation & Investigations)
+- `insurance_siu_rings` — Insurance SIU Fraud Rings & Media Forensics (L3) *(default)*
+- `healthcare_provider_rings` — Healthcare Provider Billing Rings & Phantom Claims (L3)
+- `banking_synthetic_mule` — Banking Synthetic ID, Mule Networks & SARs (L3)
+- `banking_tbml_trade` — Trade-Based Money Laundering (TBML) Audit (L3)
+- `travel_disruption_l3` — Travel Disruption & Rebooking Desk (L3)
+- `hotels_rfp_l3` — Hotels Group RFP, Rate Parity & Ops (L3)
