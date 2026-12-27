@@ -5,74 +5,303 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Generic Agent Harness ROI Calculator</title>
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --good:#22c55e; --bad:#f87171; }
-    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
-    body { margin:0; padding:24px; background:var(--bg); color:var(--text); }
-    .wrap { max-width:1240px; margin:0 auto; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:16px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; }
-    label { display:block; font-size:0.78rem; color:var(--muted); margin-bottom:4px; }
-    input { width:100%; padding:7px 9px; border-radius:6px; border:1px solid var(--border); background:#0f172a; color:var(--text); }
-    .scroll { overflow-x:auto; }
-    table { width:100%; border-collapse:collapse; font-size:0.85rem; }
-    th, td { padding:8px 6px; border-bottom:1px solid var(--border); text-align:right; }
-    th:first-child, td:first-child { text-align:left; }
-    td input { width:76px; text-align:right; padding:4px 6px; }
-    .pos { color:var(--good); font-weight:600; }
-    .neg { color:var(--bad); font-weight:600; }
-    .bar { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-top:12px; }
-    button { background:var(--accent); color:#0f172a; border:none; border-radius:6px; padding:8px 12px; font-weight:600; cursor:pointer; }
-    button.sec { background:transparent; color:var(--text); border:1px solid var(--border); }
-    .winner { margin-top:12px; padding:8px 12px; border-radius:8px; border:1px solid var(--good); color:#86efac; display:inline-block; font-weight:600; }
+    :root {
+      --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc;
+      --muted: #94a3b8; --accent: #38bdf8; --good: #22c55e; --bad: #f87171; --panel: #0b1220;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 24px; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 1320px; margin: 0 auto; }
+    .top-hdr { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    h1 { margin: 0; font-size: 1.45rem; }
+    .controls-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .inspector {
+      background: var(--panel); border: 1px solid var(--accent); border-radius: 10px;
+      padding: 10px 14px; margin-bottom: 14px; font-size: 0.9rem; color: #e2e8f0;
+      display: flex; gap: 10px; align-items: center;
+    }
+    .inspector strong { color: var(--accent); white-space: nowrap; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    label, .col-tip { display: inline-flex; align-items: center; gap: 4px; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; cursor: help; }
+    input, select {
+      width: 100%; padding: 7px 9px; border-radius: 6px;
+      border: 1px solid var(--border); background: #0f172a; color: var(--text);
+    }
+    .money-wrap {
+      display: flex; align-items: center; background: #0f172a;
+      border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+    }
+    .money-prefix { padding: 7px 0 7px 9px; color: var(--good); font-weight: 700; font-size: 0.85rem; user-select: none; }
+    .money-wrap input { border: none; background: transparent; padding-left: 4px; }
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    th .col-tip { margin-bottom: 0; color: var(--text); font-weight: 600; }
+    td input { width: 82px; text-align: right; padding: 4px 6px; }
+    td .money-wrap { width: 104px; display: inline-flex; }
+    td .money-wrap input { width: 78px; padding: 4px 4px 4px 2px; }
+    .pos { color: var(--good); font-weight: 600; }
+    .neg { color: var(--bad); font-weight: 600; }
+    .bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-top: 12px; }
+    button {
+      background: var(--accent); color: #0f172a; border: none; border-radius: 6px;
+      padding: 8px 12px; font-weight: 600; cursor: pointer;
+    }
+    button.sec { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    button.active { outline: 2px solid var(--accent); }
+    .winner {
+      margin-top: 12px; padding: 10px 14px; border-radius: 8px;
+      border: 1px solid var(--good); color: #86efac; display: inline-block; font-weight: 600;
+    }
+    .winner.warn { border-color: var(--bad); color: #fca5a5; }
+    .tooltip {
+      position: fixed; z-index: 9999; pointer-events: none; max-width: 340px;
+      background: #020617; color: #f8fafc; border: 1px solid var(--accent);
+      border-radius: 8px; padding: 9px 11px; font-size: 0.82rem; line-height: 1.35;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45); display: none;
+    }
+    .tooltip .t-title { color: var(--accent); font-weight: 700; margin-bottom: 3px; }
+    .guide-on [data-explain] { outline: 1px dashed rgba(56, 189, 248, 0.55); outline-offset: 2px; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>Generic Multi-Agent ROI Calculator (Levels 0–3)</h1>
+  <div class="wrap" id="app">
+    <div class="top-hdr">
+      <h1>Generic Multi-Agent ROI Calculator (Levels 0–3)</h1>
+      <div class="controls-row">
+        <select id="domainSelect" style="width:auto;min-width:250px;" data-explain="Switch between Insurance, Banking, Voice Agents, Oil & Gas, Car Financing, and Healthcare/MedTech.">
+          <option value="insurance">Insurance: Commercial Underwriting</option>
+          <option value="banking">Banking: Credit & Fraud Disputes</option>
+          <option value="voice_agents">Voice Agents: Retention & Routing</option>
+          <option value="oil_gas">Oil & Gas: Permits & Maintenance</option>
+          <option value="auto_finance">Car Financing & Buying Triage</option>
+          <option value="healthcare_medtech">Healthcare / MedTech: DoctorBot Triage</option>
+        </select>
+        <button class="sec" id="toggleGuide" data-explain="Highlights every button, input, and column you can hover or drag across for explanations.">Highlight Explainables</button>
+      </div>
+    </div>
+
+    <div class="inspector">
+      <strong>Explain (hover or drag):</strong>
+      <span id="inspectorText">Move or drag your mouse over any button, dropdown, field, or column to see what it does.</span>
+    </div>
+
     <div class="card">
       <div class="grid">
-        <div><label>Workflow</label><input id="wf" type="text" value="Generic Enterprise Workflow" /></div>
-        <div><label>Monthly Tasks</label><input id="tasks" type="number" value="10000" min="1" /></div>
-        <div><label>Amortization (Mo)</label><input id="months" type="number" value="12" min="1" /></div>
-        <div><label>Value / Success ($)</label><input id="biz" type="number" value="40" step="1" /></div>
-        <div><label>Incident Loss ($)</label><input id="errCost" type="number" value="250" step="10" /></div>
-        <div><label>Reviewer ($/hr)</label><input id="rate" type="number" value="60" step="5" /></div>
-        <div><label>HITL Min / Prompt</label><input id="mins" type="number" value="2" step="0.5" /></div>
-        <div><label>Fatigue Threshold</label><input id="thresh" type="number" value="0.25" step="0.05" /></div>
-        <div><label>Fatigue Penalty</label><input id="pen" type="number" value="0.35" step="0.05" /></div>
+        <div>
+          <label for="wf" data-explain="Workflow title shown in exports and the winner banner.">Workflow</label>
+          <input id="wf" type="text" />
+        </div>
+        <div>
+          <label for="tasks" data-explain="Tasks/submissions per month. Higher volume spreads upfront build costs.">Monthly Tasks</label>
+          <input id="tasks" type="number" min="1" />
+        </div>
+        <div>
+          <label for="months" data-explain="Months used to amortize engineering build costs (e.g., 12 or 18).">Amortization (Mo)</label>
+          <input id="months" type="number" min="1" />
+        </div>
+        <div>
+          <label for="biz" data-explain="Incremental net value (margin or savings) per extra successful task vs. the tier below.">Value / Success ($)</label>
+          <div class="money-wrap"><span class="money-prefix">$</span><input id="biz" type="number" step="1" /></div>
+        </div>
+        <div>
+          <label for="errCost" data-explain="Average dollar loss when a bad output slips past checks (rework, E&O, fines, safety/clinical incident).">Incident Loss ($)</label>
+          <div class="money-wrap"><span class="money-prefix">$</span><input id="errCost" type="number" step="50" /></div>
+        </div>
+        <div>
+          <label for="rate" data-explain="Loaded hourly cost of the human reviewer (salary + benefits + overhead).">Reviewer ($/hr)</label>
+          <div class="money-wrap"><span class="money-prefix">$</span><input id="rate" type="number" step="5" /></div>
+        </div>
+        <div>
+          <label for="mins" data-explain="Average minutes a reviewer spends handling one approval prompt.">HITL Min / Prompt</label>
+          <input id="mins" type="number" step="0.5" />
+        </div>
+        <div>
+          <label for="thresh" data-explain="Approval prompts per task before reviewers risk fatigue and rubber-stamping.">Fatigue Threshold</label>
+          <input id="thresh" type="number" step="0.05" />
+        </div>
+        <div>
+          <label for="pen" data-explain="Multiplier applied to error rates when prompts exceed the threshold or canaries fail.">Fatigue Penalty</label>
+          <input id="pen" type="number" step="0.05" />
+        </div>
       </div>
+
       <div class="bar">
-        <div><label style="display:inline;margin-right:6px;">Load report.json:</label><input id="file" type="file" accept=".json" style="width:auto;display:inline-block;" /></div>
-        <div><button class="sec" id="export">Export JSON</button> <button class="sec" id="reset">Reset</button></div>
+        <div class="controls-row">
+          <label for="file" style="margin:0;" data-explain="Load workflows/generic_workflow.json, a single workflow JSON, or a harness report.json.">Load JSON:</label>
+          <input id="file" type="file" accept=".json" style="width:auto;" data-explain="Choose a JSON catalog, workflow config, or stress-test report." />
+        </div>
+        <div class="controls-row">
+          <button class="sec" id="export" data-explain="Downloads the active workflow configuration as workflow_roi_config.json.">Export JSON</button>
+          <button class="sec" id="reset" data-explain="Resets the selected domain back to its default numbers.">Reset Domain</button>
+        </div>
       </div>
-      <div id="status" style="margin-top:8px;font-size:0.8rem;color:#94a3b8;">Ready.</div>
+      <div id="status" style="margin-top:8px;font-size:0.82rem;color:#94a3b8;">Ready.</div>
     </div>
-    <div class="card scroll"><table><thead><tr><th>Tier</th><th>Build</th><th>Succ%</th><th>Tok/Lat</th><th>p95(s)</th><th>HITL/T</th><th>Err%</th><th>Canary%</th></tr></thead><tbody id="inBody"></tbody></table></div>
-    <div class="card scroll"><table><thead><tr><th>Tier</th><th>Succ%</th><th>dLift</th><th>Gross</th><th>Tok/Lat</th><th>HITL</th><th>AdjErr%</th><th>ErrLoss</th><th>Build/T</th><th>Net/Task</th><th>Monthly</th></tr></thead><tbody id="outBody"></tbody></table><div id="winner" class="winner"></div></div>
+
+    <div class="card scroll">
+      <table>
+        <thead>
+          <tr>
+            <th><span class="col-tip" data-explain="Complexity rung: L0 rules, L1 single LLM, L2 agent + shield, L3 multi-agent harness.">Tier</span></th>
+            <th><span class="col-tip" data-explain="Upfront build cost in USD for this tier.">Build ($)</span></th>
+            <th><span class="col-tip" data-explain="Share of tasks completing cleanly (0–100%).">Succ%</span></th>
+            <th><span class="col-tip" data-explain="Model tokens, API, and latency compute cost per task ($).">Tok/Lat ($)</span></th>
+            <th><span class="col-tip" data-explain="95th-percentile latency in seconds (SLA context).">p95(s)</span></th>
+            <th><span class="col-tip" data-explain="Average human approval prompts per task.">HITL/T</span></th>
+            <th><span class="col-tip" data-explain="Baseline defect/error rate before fatigue coupling (%).">Err%</span></th>
+            <th><span class="col-tip" data-explain="Pass rate on seeded trap prompts; low scores mean rubber-stamping.">Canary%</span></th>
+          </tr>
+        </thead>
+        <tbody id="inBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card scroll">
+      <table>
+        <thead>
+          <tr>
+            <th><span class="col-tip" data-explain="Tier being evaluated.">Tier</span></th>
+            <th><span class="col-tip" data-explain="Success rate for this tier.">Succ%</span></th>
+            <th><span class="col-tip" data-explain="Incremental success gain over the tier below it.">dLift</span></th>
+            <th><span class="col-tip" data-explain="Incremental gross value per task (dLift × Value / Success).">Gross</span></th>
+            <th><span class="col-tip" data-explain="Token and latency compute cost per task.">Tok/Lat</span></th>
+            <th><span class="col-tip" data-explain="Human approval cost per task.">HITL</span></th>
+            <th><span class="col-tip" data-explain="Fatigue-adjusted error rate.">AdjErr%</span></th>
+            <th><span class="col-tip" data-explain="Expected incident loss per task (AdjErr% × Incident Loss).">ErrLoss</span></th>
+            <th><span class="col-tip" data-explain="Amortized build cost per task.">Build/T</span></th>
+            <th><span class="col-tip" data-explain="Incremental net value per task (Gross minus all costs).">Net/Task</span></th>
+            <th><span class="col-tip" data-explain="Projected monthly incremental net impact.">Monthly</span></th>
+          </tr>
+        </thead>
+        <tbody id="outBody"></tbody>
+      </table>
+      <div id="winner" class="winner" data-explain="Highest-scoring tier on incremental net value per task."></div>
+    </div>
   </div>
+
+  <div class="tooltip" id="tooltip"><div class="t-title" id="tipTitle"></div><div id="tipBody"></div></div>
+
   <script>
-    const DEFAULTS = [
-      { name:"L0: Deterministic Baseline", build:5000, succ:62, tok:0.01, lat:0.2, hitl:0.0, err:0.5, canary:100 },
-      { name:"L1: Single LLM + Schema", build:15000, succ:80, tok:0.08, lat:1.8, hitl:0.15, err:3.0, canary:100 },
-      { name:"L2: Single Agent + Shield", build:45000, succ:89, tok:0.35, lat:5.5, hitl:0.2, err:0.6, canary:95 },
-      { name:"L3: Multi-Agent Harness", build:120000, succ:92, tok:1.4, lat:14.0, hitl:0.35, err:0.4, canary:90 }
-    ];
-    let levels = structuredClone(DEFAULTS);
+    const FALLBACK_CATALOG = {
+      insurance: {
+        workflow_name: "Insurance Commercial Underwriting Triage", monthly_tasks: 10000, amortization_months: 12,
+        business_value_per_success: 40, avg_error_incident_cost: 2500, reviewer_hourly_rate: 75, avg_hitl_minutes: 3,
+        fatigue_threshold_prompts: 0.25, fatigue_error_penalty: 0.35,
+        levels: [
+          { name: "L0: Deterministic Baseline", build_cost: 8000, success_rate: 0.55, tokens_latency_cost: 0.01, p95_latency_sec: 0.3, hitl_prompts_per_task: 0.05, error_rate: 0.012, canary_pass_rate: 1.0 },
+          { name: "L1: Single LLM + Schema", build_cost: 22000, success_rate: 0.74, tokens_latency_cost: 0.10, p95_latency_sec: 2.1, hitl_prompts_per_task: 0.22, error_rate: 0.035, canary_pass_rate: 0.96 },
+          { name: "L2: Single Agent + Shield", build_cost: 55000, success_rate: 0.86, tokens_latency_cost: 0.38, p95_latency_sec: 5.8, hitl_prompts_per_task: 0.18, error_rate: 0.009, canary_pass_rate: 0.95 },
+          { name: "L3: Multi-Agent Harness", build_cost: 140000, success_rate: 0.90, tokens_latency_cost: 1.45, p95_latency_sec: 14.5, hitl_prompts_per_task: 0.34, error_rate: 0.006, canary_pass_rate: 0.88 }
+        ]
+      },
+      banking: {
+        workflow_name: "Banking Credit & Fraud Dispute Triage", monthly_tasks: 30000, amortization_months: 12,
+        business_value_per_success: 32, avg_error_incident_cost: 1800, reviewer_hourly_rate: 70, avg_hitl_minutes: 2.5,
+        fatigue_threshold_prompts: 0.25, fatigue_error_penalty: 0.40,
+        levels: [
+          { name: "L0: Deterministic Baseline", build_cost: 12000, success_rate: 0.60, tokens_latency_cost: 0.01, p95_latency_sec: 0.2, hitl_prompts_per_task: 0.06, error_rate: 0.011, canary_pass_rate: 1.0 },
+          { name: "L1: Single LLM + Schema", build_cost: 28000, success_rate: 0.78, tokens_latency_cost: 0.09, p95_latency_sec: 1.9, hitl_prompts_per_task: 0.24, error_rate: 0.028, canary_pass_rate: 0.95 },
+          { name: "L2: Single Agent + Shield", build_cost: 65000, success_rate: 0.88, tokens_latency_cost: 0.34, p95_latency_sec: 4.9, hitl_prompts_per_task: 0.17, error_rate: 0.007, canary_pass_rate: 0.96 },
+          { name: "L3: Multi-Agent Harness", build_cost: 150000, success_rate: 0.91, tokens_latency_cost: 1.25, p95_latency_sec: 12.0, hitl_prompts_per_task: 0.30, error_rate: 0.005, canary_pass_rate: 0.90 }
+        ]
+      },
+      voice_agents: {
+        workflow_name: "Voice Agents Inbound Retention & Routing", monthly_tasks: 60000, amortization_months: 12,
+        business_value_per_success: 18, avg_error_incident_cost: 350, reviewer_hourly_rate: 45, avg_hitl_minutes: 1.5,
+        fatigue_threshold_prompts: 0.30, fatigue_error_penalty: 0.30,
+        levels: [
+          { name: "L0: Deterministic Baseline", build_cost: 10000, success_rate: 0.42, tokens_latency_cost: 0.03, p95_latency_sec: 0.6, hitl_prompts_per_task: 0.25, error_rate: 0.025, canary_pass_rate: 1.0 },
+          { name: "L1: Single LLM + Schema", build_cost: 25000, success_rate: 0.66, tokens_latency_cost: 0.18, p95_latency_sec: 1.4, hitl_prompts_per_task: 0.22, error_rate: 0.042, canary_pass_rate: 0.93 },
+          { name: "L2: Single Agent + Shield", build_cost: 60000, success_rate: 0.80, tokens_latency_cost: 0.46, p95_latency_sec: 2.2, hitl_prompts_per_task: 0.15, error_rate: 0.014, canary_pass_rate: 0.95 },
+          { name: "L3: Multi-Agent Harness", build_cost: 135000, success_rate: 0.85, tokens_latency_cost: 1.35, p95_latency_sec: 4.8, hitl_prompts_per_task: 0.26, error_rate: 0.010, canary_pass_rate: 0.89 }
+        ]
+      },
+      oil_gas: {
+        workflow_name: "Oil & Gas Permit & Maintenance Triage", monthly_tasks: 4000, amortization_months: 18,
+        business_value_per_success: 120, avg_error_incident_cost: 18000, reviewer_hourly_rate: 110, avg_hitl_minutes: 6,
+        fatigue_threshold_prompts: 0.18, fatigue_error_penalty: 0.55,
+        levels: [
+          { name: "L0: Deterministic Baseline", build_cost: 18000, success_rate: 0.48, tokens_latency_cost: 0.02, p95_latency_sec: 0.5, hitl_prompts_per_task: 0.12, error_rate: 0.010, canary_pass_rate: 1.0 },
+          { name: "L1: Single LLM + Schema", build_cost: 40000, success_rate: 0.68, tokens_latency_cost: 0.16, p95_latency_sec: 2.8, hitl_prompts_per_task: 0.32, error_rate: 0.026, canary_pass_rate: 0.92 },
+          { name: "L2: Single Agent + Shield", build_cost: 95000, success_rate: 0.82, tokens_latency_cost: 0.60, p95_latency_sec: 6.5, hitl_prompts_per_task: 0.20, error_rate: 0.004, canary_pass_rate: 0.97 },
+          { name: "L3: Multi-Agent Harness", build_cost: 210000, success_rate: 0.87, tokens_latency_cost: 2.10, p95_latency_sec: 16.0, hitl_prompts_per_task: 0.38, error_rate: 0.003, canary_pass_rate: 0.85 }
+        ]
+      },
+      auto_finance: {
+        workflow_name: "Car Financing & Buying Underwriting", monthly_tasks: 15000, amortization_months: 12,
+        business_value_per_success: 55, avg_error_incident_cost: 1400, reviewer_hourly_rate: 58, avg_hitl_minutes: 2.5,
+        fatigue_threshold_prompts: 0.25, fatigue_error_penalty: 0.32,
+        levels: [
+          { name: "L0: Deterministic Baseline", build_cost: 9000, success_rate: 0.62, tokens_latency_cost: 0.01, p95_latency_sec: 0.3, hitl_prompts_per_task: 0.08, error_rate: 0.015, canary_pass_rate: 1.0 },
+          { name: "L1: Single LLM + Schema", build_cost: 24000, success_rate: 0.79, tokens_latency_cost: 0.08, p95_latency_sec: 1.7, hitl_prompts_per_task: 0.20, error_rate: 0.030, canary_pass_rate: 0.96 },
+          { name: "L2: Single Agent + Shield", build_cost: 52000, success_rate: 0.89, tokens_latency_cost: 0.31, p95_latency_sec: 4.4, hitl_prompts_per_task: 0.14, error_rate: 0.008, canary_pass_rate: 0.96 },
+          { name: "L3: Multi-Agent Harness", build_cost: 125000, success_rate: 0.92, tokens_latency_cost: 1.15, p95_latency_sec: 11.0, hitl_prompts_per_task: 0.29, error_rate: 0.006, canary_pass_rate: 0.91 }
+        ]
+      },
+      healthcare_medtech: {
+        workflow_name: "Healthcare & MedTech Intake / DoctorBot Triage", monthly_tasks: 12000, amortization_months: 18,
+        business_value_per_success: 48, avg_error_incident_cost: 9500, reviewer_hourly_rate: 90, avg_hitl_minutes: 4,
+        fatigue_threshold_prompts: 0.20, fatigue_error_penalty: 0.50,
+        levels: [
+          { name: "L0: Deterministic Baseline", build_cost: 14000, success_rate: 0.52, tokens_latency_cost: 0.02, p95_latency_sec: 0.4, hitl_prompts_per_task: 0.10, error_rate: 0.009, canary_pass_rate: 1.0 },
+          { name: "L1: Single LLM + Schema", build_cost: 36000, success_rate: 0.72, tokens_latency_cost: 0.14, p95_latency_sec: 2.3, hitl_prompts_per_task: 0.30, error_rate: 0.024, canary_pass_rate: 0.94 },
+          { name: "L2: Single Agent + Shield", build_cost: 88000, success_rate: 0.85, tokens_latency_cost: 0.52, p95_latency_sec: 5.9, hitl_prompts_per_task: 0.19, error_rate: 0.004, canary_pass_rate: 0.98 },
+          { name: "L3: Multi-Agent Harness", build_cost: 195000, success_rate: 0.89, tokens_latency_cost: 1.75, p95_latency_sec: 14.0, hitl_prompts_per_task: 0.36, error_rate: 0.003, canary_pass_rate: 0.89 }
+        ]
+      }
+    };
+
+    let catalog = structuredClone(FALLBACK_CATALOG);
+    let levels = [];
     const f = n => (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(2);
     const fs = n => (n >= 0 ? "+$" : "-$") + Math.abs(n).toFixed(2);
     const fm = n => (n >= 0 ? "+$" : "-$") + Math.round(Math.abs(n)).toLocaleString("en-US");
 
+    function loadWorkflowObj(w, label = "") {
+      document.getElementById("wf").value = w.workflow_name || "Workflow";
+      document.getElementById("tasks").value = w.monthly_tasks ?? 10000;
+      document.getElementById("months").value = w.amortization_months ?? 12;
+      document.getElementById("biz").value = w.business_value_per_success ?? 40;
+      document.getElementById("errCost").value = w.avg_error_incident_cost ?? 1000;
+      document.getElementById("rate").value = w.reviewer_hourly_rate ?? 60;
+      document.getElementById("mins").value = w.avg_hitl_minutes ?? 2;
+      document.getElementById("thresh").value = w.fatigue_threshold_prompts ?? 0.25;
+      document.getElementById("pen").value = w.fatigue_error_penalty ?? 0.35;
+      levels = (w.levels || []).map(l => ({
+        name: l.name,
+        build: l.build_cost ?? 0,
+        succ: (l.success_rate ?? 0) * 100,
+        tok: l.tokens_latency_cost ?? 0,
+        lat: l.p95_latency_sec ?? 0,
+        hitl: l.hitl_prompts_per_task ?? 0,
+        err: (l.error_rate ?? 0) * 100,
+        canary: (l.canary_pass_rate ?? 1) * 100
+      }));
+      render();
+      calc();
+      if (label) document.getElementById("status").textContent = label;
+    }
+
     function render() {
-      const tb = document.getElementById("inBody"); tb.innerHTML = "";
+      const tb = document.getElementById("inBody");
+      tb.innerHTML = "";
       levels.forEach((l, i) => {
-        tb.innerHTML += `<tr><td><strong>${l.name}</strong></td>` +
-          ["build","succ","tok","lat","hitl","err","canary"].map(k =>
-            `<td><input type="number" step="any" value="${l[k]}" data-i="${i}" data-k="${k}" /></td>`).join("") + "</tr>";
+        const buildCell = `<td><div class="money-wrap" data-explain="Upfront build cost in USD for ${l.name}."><span class="money-prefix">$</span><input type="number" step="500" value="${l.build}" data-i="${i}" data-k="build" /></div></td>`;
+        const tokCell = `<td><div class="money-wrap" data-explain="Token and latency compute cost per task in USD for ${l.name}."><span class="money-prefix">$</span><input type="number" step="0.01" value="${l.tok}" data-i="${i}" data-k="tok" /></div></td>`;
+        const rest = ["succ", "lat", "hitl", "err", "canary"].map(k =>
+          `<td><input type="number" step="any" value="${l[k]}" data-i="${i}" data-k="${k}" /></td>`
+        );
+        tb.innerHTML += `<tr><td><strong>${l.name}</strong></td>${buildCell}${rest[0]}${tokCell}${rest.slice(1).join("")}</tr>`;
       });
       tb.querySelectorAll("input").forEach(inp => inp.addEventListener("input", e => {
-        levels[e.target.dataset.i][e.target.dataset.k] = parseFloat(e.target.value) || 0; calc();
+        levels[e.target.dataset.i][e.target.dataset.k] = parseFloat(e.target.value) || 0;
+        calc();
       }));
     }
+
     function calc() {
       const tasks = Math.max(1, +document.getElementById("tasks").value || 1);
       const months = Math.max(1, +document.getElementById("months").value || 1);
@@ -81,7 +310,8 @@
       const hitlCostP = ((+document.getElementById("mins").value || 0) / 60) * (+document.getElementById("rate").value || 0);
       const thresh = +document.getElementById("thresh").value || 0;
       const pen = +document.getElementById("pen").value || 0;
-      const tb = document.getElementById("outBody"); tb.innerHTML = "";
+      const tb = document.getElementById("outBody");
+      tb.innerHTML = "";
       let prev = null, best = null;
       levels.forEach(l => {
         const dLift = prev === null ? 0 : l.succ - prev;
@@ -97,42 +327,130 @@
         tb.innerHTML += `<tr><td><strong>${l.name}</strong></td><td>${l.succ.toFixed(1)}%</td><td>${prev === null ? "—" : (dLift >= 0 ? "+" : "") + dLift.toFixed(1) + "%"}</td><td>${f(gross)}</td><td>${f(l.tok)}</td><td>${f(hitlC)}</td><td>${adjErr.toFixed(2)}%</td><td>${f(errL)}</td><td>${f(buildT)}</td><td class="${cls}">${fs(net)}</td><td class="${cls}">${fm(mon)}</td></tr>`;
         prev = l.succ;
       });
-      document.getElementById("winner").textContent = `Winner (${document.getElementById("wf").value}): ${best.name} (${fs(best.net)}/task | ${fm(best.mon)}/mo)`;
+      const winEl = document.getElementById("winner");
+      winEl.classList.toggle("warn", best.net < 0);
+      winEl.textContent = `Best Tier (${document.getElementById("wf").value}): ${best.name} (${fs(best.net)}/task | ${fm(best.mon)}/mo)`;
     }
+
+    const tooltip = document.getElementById("tooltip");
+    const tipTitle = document.getElementById("tipTitle");
+    const tipBody = document.getElementById("tipBody");
+    const inspectorText = document.getElementById("inspectorText");
+    let isDragging = false;
+
+    function showExplain(target, clientX, clientY) {
+      const el = target && target.closest ? target.closest("[data-explain]") : null;
+      if (!el) { tooltip.style.display = "none"; return; }
+      const text = el.getAttribute("data-explain");
+      const label = (el.textContent || el.getAttribute("for") || "Control").trim().replace(/\s+/g, " ").slice(0, 48);
+      inspectorText.textContent = `${label}: ${text}`;
+      tipTitle.textContent = label;
+      tipBody.textContent = text;
+      tooltip.style.display = "block";
+      tooltip.style.left = Math.max(8, Math.min(window.innerWidth - 350, clientX + 14)) + "px";
+      tooltip.style.top = Math.max(8, Math.min(window.innerHeight - 120, clientY + 14)) + "px";
+    }
+
+    document.addEventListener("pointermove", e => {
+      if (e.buttons === 1) isDragging = true;
+      showExplain(e.target, e.clientX, e.clientY);
+      if (isDragging && e.target.closest && e.target.closest("[data-explain]")) {
+        document.getElementById("status").textContent = "Dragging inspector: " + e.target.closest("[data-explain]").getAttribute("data-explain");
+      }
+    });
+    document.addEventListener("pointerup", () => { isDragging = false; });
+    document.addEventListener("pointerleave", () => { tooltip.style.display = "none"; });
+
+    document.getElementById("toggleGuide").onclick = e => {
+      const app = document.getElementById("app");
+      app.classList.toggle("guide-on");
+      e.currentTarget.classList.toggle("active", app.classList.contains("guide-on"));
+    };
+
+    const domainSelect = document.getElementById("domainSelect");
+    domainSelect.onchange = () => {
+      const w = catalog[domainSelect.value];
+      if (w) loadWorkflowObj(w, `Loaded domain: ${w.workflow_name}`);
+    };
+    document.getElementById("reset").onclick = () => {
+      const w = catalog[domainSelect.value] || FALLBACK_CATALOG.insurance;
+      loadWorkflowObj(w, `Reset ${domainSelect.value} defaults.`);
+    };
     document.querySelectorAll("#wf,#tasks,#months,#biz,#errCost,#rate,#mins,#thresh,#pen").forEach(el => el.addEventListener("input", calc));
-    document.getElementById("reset").onclick = () => { levels = structuredClone(DEFAULTS); render(); calc(); };
+
     document.getElementById("export").onclick = () => {
       const cfg = {
-        workflow_name: document.getElementById("wf").value, monthly_tasks: +document.getElementById("tasks").value,
-        amortization_months: +document.getElementById("months").value, business_value_per_success: +document.getElementById("biz").value,
-        avg_error_incident_cost: +document.getElementById("errCost").value, reviewer_hourly_rate: +document.getElementById("rate").value,
-        avg_hitl_minutes: +document.getElementById("mins").value, fatigue_threshold_prompts: +document.getElementById("thresh").value,
+        workflow_name: document.getElementById("wf").value,
+        monthly_tasks: +document.getElementById("tasks").value,
+        amortization_months: +document.getElementById("months").value,
+        business_value_per_success: +document.getElementById("biz").value,
+        avg_error_incident_cost: +document.getElementById("errCost").value,
+        reviewer_hourly_rate: +document.getElementById("rate").value,
+        avg_hitl_minutes: +document.getElementById("mins").value,
+        fatigue_threshold_prompts: +document.getElementById("thresh").value,
         fatigue_error_penalty: +document.getElementById("pen").value,
-        levels: levels.map(l => ({ name:l.name, build_cost:l.build, success_rate:l.succ/100, tokens_latency_cost:l.tok, p95_latency_sec:l.lat, hitl_prompts_per_task:l.hitl, error_rate:l.err/100, canary_pass_rate:l.canary/100 }))
+        levels: levels.map(l => ({
+          name: l.name, build_cost: l.build, success_rate: l.succ / 100,
+          tokens_latency_cost: l.tok, p95_latency_sec: l.lat,
+          hitl_prompts_per_task: l.hitl, error_rate: l.err / 100, canary_pass_rate: l.canary / 100
+        }))
       };
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(cfg, null, 2)], { type:"application/json" }));
-      a.download = "workflow_roi_config.json"; a.click();
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(cfg, null, 2)], { type: "application/json" }));
+      a.download = "workflow_roi_config.json";
+      a.click();
     };
+
     document.getElementById("file").onchange = e => {
-      const f = e.target.files[0]; if (!f) return;
+      const file = e.target.files[0];
+      if (!file) return;
       const r = new FileReader();
       r.onload = () => {
         try {
           const d = JSON.parse(r.result);
-          const sc = Array.isArray(d) ? d : (d.scenarios || []);
-          const top = levels[levels.length - 1];
-          top.err = +((sc.filter(s => !s.passed).length / sc.length) * 100).toFixed(1);
-          top.hitl = +(sc.reduce((a, s) => a + (s.approval_prompt_count || 0), 0) / sc.length).toFixed(2);
-          const can = sc.filter(s => typeof s.canary_passed === "boolean");
-          if (can.length) top.canary = +((can.filter(s => s.canary_passed).length / can.length) * 100).toFixed(1);
-          render(); calc();
-          document.getElementById("status").textContent = `Loaded ${f.name} into ${top.name}.`;
-        } catch (err) { document.getElementById("status").textContent = err.message; }
+          if (d.workflows && typeof d.workflows === "object") {
+            catalog = d.workflows;
+            const firstKey = d.default_workflow && catalog[d.default_workflow] ? d.default_workflow : Object.keys(catalog)[0];
+            if (domainSelect.querySelector(`option[value="${firstKey}"]`)) domainSelect.value = firstKey;
+            loadWorkflowObj(catalog[firstKey], `Loaded catalog (${Object.keys(catalog).length} domains) -> ${firstKey}`);
+          } else if (Array.isArray(d.levels)) {
+            loadWorkflowObj(d, `Loaded workflow config: ${file.name}`);
+          } else {
+            const sc = Array.isArray(d) ? d : (d.scenarios || []);
+            const top = levels[levels.length - 1];
+            top.err = +((sc.filter(s => !s.passed).length / sc.length) * 100).toFixed(1);
+            top.hitl = +(sc.reduce((a, s) => a + (s.approval_prompt_count || 0), 0) / sc.length).toFixed(2);
+            const can = sc.filter(s => typeof s.canary_passed === "boolean");
+            if (can.length) top.canary = +((can.filter(s => s.canary_passed).length / can.length) * 100).toFixed(1);
+            render();
+            calc();
+            document.getElementById("status").textContent = `Loaded report ${file.name} into ${top.name}.`;
+          }
+        } catch (err) {
+          document.getElementById("status").textContent = err.message;
+        }
       };
-      r.readAsText(f);
+      r.readAsText(file);
     };
-    render(); calc();
+
+    async function initCatalog() {
+      try {
+        const res = await fetch("../workflows/generic_workflow.json", { cache: "no-store" });
+        if (res.ok) {
+          const d = await res.json();
+          if (d.workflows && typeof d.workflows === "object") {
+            catalog = d.workflows;
+            const key = d.default_workflow && catalog[d.default_workflow] ? d.default_workflow : Object.keys(catalog)[0];
+            if (domainSelect.querySelector(`option[value="${key}"]`)) domainSelect.value = key;
+            loadWorkflowObj(catalog[key], `Loaded from workflows/generic_workflow.json (${key})`);
+            return;
+          }
+        }
+      } catch (_) {}
+      loadWorkflowObj(catalog.insurance, "Ready: Insurance Commercial Underwriting (built-in defaults)");
+    }
+
+    initCatalog();
   </script>
 </body>
 </html>
