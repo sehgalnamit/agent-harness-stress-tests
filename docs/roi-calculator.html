@@ -1,430 +1,114 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>L0-L3 Agent ROI Calculator &amp; Receipt Auditor</title>
-  <style>
-    :root {
-      --bg: #0b1020;
-      --panel: #131b33;
-      --panel-2: #192444;
-      --text: #e6ecff;
-      --muted: #9fb0de;
-      --border: #2a3966;
-      --accent: #5aa9ff;
-      --good: #34d399;
-      --bad: #f87171;
-      --warn: #fbbf24;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-    }
-    .wrap { max-width: 1240px; margin: 0 auto; padding: 24px; }
-    h1 { margin: 0 0 6px; font-size: 1.5rem; }
-    .sub { color: var(--muted); margin: 0 0 18px; font-size: 0.95rem; }
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-    label { font-size: 0.85rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
-    input, select, button {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 10px;
-      font-size: 0.9rem;
-    }
-    button { cursor: pointer; font-weight: 600; }
-    button:hover { border-color: var(--accent); }
-    .status { margin-top: 10px; font-size: 0.88rem; color: var(--warn); }
-    .breakeven-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .kpi {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.88rem;
-    }
-    .kpi strong { display: block; color: var(--muted); font-size: 0.76rem; text-transform: uppercase; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: right; white-space: nowrap; }
-    th:first-child, td:first-child { text-align: left; }
-    td input { width: 78px; padding: 5px 6px; text-align: right; }
-    .badge {
-      display: inline-block;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      margin-left: 6px;
-      background: #23325c;
-      color: var(--accent);
-    }
-    .badge.receipt { background: #123c33; color: var(--good); }
-    .badge.manual { background: #473512; color: var(--warn); }
-    .pos { color: var(--good); font-weight: 700; }
-    .neg { color: var(--bad); font-weight: 700; }
-    .formula { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; color: var(--muted); }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <h1>L0-L3 Agent ROI Calculator</h1>
-    <p class="sub">
-      Net Value per Task = (delta_success_lift * business_value) - (C_tokens_latency + C_HITL_review + E_error_incident_loss_adj + C_build_amortized)
-    </p>
-
-    <section class="panel">
-      <div class="row">
-        <label>
-          Workflow Preset
-          <select id="workflow-select"></select>
-        </label>
-        <label>
-          Monthly Tasks
-          <input id="monthly-tasks" type="number" min="1" step="100" />
-        </label>
-        <label>
-          Amortization (Months)
-          <input id="amort-months" type="number" min="1" max="60" />
-        </label>
-        <label>
-          Business Value / Success ($)
-          <input id="business-value" type="number" min="0" step="1" />
-        </label>
-        <label>
-          Incident Loss ($)
-          <input id="incident-loss" type="number" min="0" step="10" />
-        </label>
-        <label>
-          Reviewer Rate ($/hr)
-          <input id="reviewer-rate" type="number" min="0" step="1" />
-        </label>
-        <label>
-          Min / Prompt
-          <input id="hitl-mins" type="number" min="0" step="0.5" />
-        </label>
-        <label>
-          Fatigue Cap (HITL/T)
-          <input id="fatigue-cap" type="number" min="0" max="1" step="0.01" />
-        </label>
-        <label>
-          Fatigue Penalty
-          <input id="fatigue-penalty" type="number" min="0" max="5" step="0.05" />
-        </label>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="row">
-        <label>
-          Receipt Tier
-          <select id="receipt-tier">
-            <option value="L0">L0</option>
-            <option value="L1">L1</option>
-            <option value="L2">L2</option>
-            <option value="L3" selected>L3</option>
-          </select>
-        </label>
-        <label>
-          Load *_report.json
-          <input id="receipt-file" type="file" accept="application/json,.json" />
-        </label>
-        <button id="clear-receipts" type="button">Reset to Presets</button>
-        <button id="export-json" type="button">Export Audit JSON</button>
-      </div>
-      <div id="receipt-status" class="status">
-        Origin: PRESET — load *_report.json receipts to stamp RECEIPT telemetry.
-      </div>
-      <div id="breakeven-readout" class="breakeven-grid"></div>
-    </section>
-
-    <section class="panel table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Tier</th>
-            <th>Build ($)</th>
-            <th>Succ %</th>
-            <th>dLift</th>
-            <th>Tok/Lat ($)</th>
-            <th>p95 (s)</th>
-            <th>HITL/T</th>
-            <th>Err %</th>
-            <th>Canary %</th>
-            <th>AdjErr %</th>
-            <th>Net / Task</th>
-            <th>Monthly Net</th>
-          </tr>
-        </thead>
-        <tbody id="tier-rows"></tbody>
-      </table>
-    </section>
-
-    <p class="formula">
-      Baseline rule: L0 is the zero-delta reference baseline. Manual edits flip affected cells to MANUAL; valid report.json uploads flip them to RECEIPT.
-    </p>
+<section id="receipt-audit-bar" class="audit-bar">
+  <div class="audit-controls">
+    <label for="receipt-tier">Tier:</label>
+    <select id="receipt-tier">
+      <option value="L0">L0</option>
+      <option value="L1">L1</option>
+      <option value="L2">L2</option>
+      <option value="L3" selected>L3</option>
+    </select>
+    <input id="receipt-file" type="file" accept="application/json,.json" />
+    <button id="clear-receipts" type="button">Reset to Presets</button>
   </div>
+  <div id="receipt-status" class="audit-status">
+    Origin: PRESET — load *_report.json receipts to stamp RECEIPT telemetry.
+  </div>
+  <div id="breakeven-readout" class="breakeven-grid"></div>
+</section>
 
-  <script>
-    const TIERS = ["L0", "L1", "L2", "L3"];
-    const FALLBACK_WORKFLOWS = {
-      banking_ato_triage_l2: {
-        name: "Banking ATO Triage (L2 Sweet Spot)",
-        monthlyTasks: 50000, amortMonths: 12, businessValue: 18, incidentLoss: 350,
-        reviewerRate: 65, hitlMins: 2.5, fatigueCap: 0.22, fatiguePenalty: 0.40,
-        tiers: {
-          L0: { build: 15000, succPct: 72, tokenCost: 0.01, p95s: 0.12, hitlPerTask: 0.18, errPct: 0.80, canaryPct: 96 },
-          L1: { build: 35000, succPct: 81, tokenCost: 0.06, p95s: 1.80, hitlPerTask: 0.16, errPct: 0.55, canaryPct: 95 },
-          L2: { build: 65000, succPct: 91, tokenCost: 0.14, p95s: 3.20, hitlPerTask: 0.09, errPct: 0.18, canaryPct: 98 },
-          L3: { build: 150000, succPct: 93, tokenCost: 0.78, p95s: 11.40, hitlPerTask: 0.14, errPct: 0.15, canaryPct: 97 }
-        }
-      },
-      insurance_siu_rings: {
-        name: "Insurance SIU Fraud Rings (Async)",
-        monthlyTasks: 4000, amortMonths: 12, businessValue: 240, incidentLoss: 1200,
-        reviewerRate: 95, hitlMins: 4.0, fatigueCap: 0.22, fatiguePenalty: 0.40,
-        tiers: {
-          L0: { build: 25000, succPct: 48, tokenCost: 0.05, p95s: 0.20, hitlPerTask: 0.45, errPct: 1.80, canaryPct: 88 },
-          L1: { build: 50000, succPct: 61, tokenCost: 0.18, p95s: 2.40, hitlPerTask: 0.36, errPct: 1.10, canaryPct: 91 },
-          L2: { build: 95000, succPct: 76, tokenCost: 0.45, p95s: 6.10, hitlPerTask: 0.22, errPct: 0.45, canaryPct: 95 },
-          L3: { build: 165000, succPct: 89, tokenCost: 1.12, p95s: 12.50, hitlPerTask: 0.10, errPct: 0.15, canaryPct: 98 }
-        }
-      }
-    };
+<script>
+const receiptByTier = { L0: null, L1: null, L2: null, L3: null };
+const fieldOrigin = {
+  L0: { succ: "PRESET", err: "PRESET", hitl: "PRESET", canary: "PRESET", p95: "PRESET" },
+  L1: { succ: "PRESET", err: "PRESET", hitl: "PRESET", canary: "PRESET", p95: "PRESET" },
+  L2: { succ: "PRESET", err: "PRESET", hitl: "PRESET", canary: "PRESET", p95: "PRESET" },
+  L3: { succ: "PRESET", err: "PRESET", hitl: "PRESET", canary: "PRESET", p95: "PRESET" }
+};
 
-    function cloneData(obj) {
-      return typeof structuredClone === "function" ? structuredClone(obj) : JSON.parse(JSON.stringify(obj));
-    }
+function validateReceipt(doc) {
+  const required = [
+    "workflow_id", "tier", "run_count", "approval_prompt_count",
+    "canary_pass_rate", "observed_error_rate", "latency_seconds"
+  ];
+  for (const key of required) {
+    if (!(key in doc)) throw new Error(`Missing required receipt field: ${key}`);
+  }
+  if (typeof doc.run_count !== "number" || doc.run_count <= 0) {
+    throw new Error("run_count must be a positive number");
+  }
+  if (typeof doc.latency_seconds?.p95 !== "number") {
+    throw new Error("latency_seconds.p95 must be a number");
+  }
+  const warnings = [];
+  if (doc.run_count < 100) warnings.push(`Low sample size (n=${doc.run_count} < 100)`);
+  if (!doc.commit_sha || doc.commit_sha === "uncommitted") warnings.push("Missing commit_sha");
+  if (doc.artifact_origin !== "PRODUCTION_TELEMETRY") {
+    warnings.push(`Origin is ${doc.artifact_origin || "UNLABELED"}`);
+  }
+  return warnings;
+}
 
-    let workflows = cloneData(FALLBACK_WORKFLOWS);
-    let currentKey = "banking_ato_triage_l2";
-    let state = cloneData(workflows[currentKey]);
-    let receipts = { L0: null, L1: null, L2: null, L3: null };
-    let origins = Object.fromEntries(TIERS.map(t => [t, "PRESET"]));
+function applyReceiptToTier(tier, doc, modelState) {
+  const warnings = validateReceipt(doc);
+  receiptByTier[tier] = doc;
 
-    function validateReceipt(doc) {
-      const req = ["workflow_id", "tier", "run_count", "approval_prompt_count", "canary_pass_rate", "observed_error_rate", "latency_seconds"];
-      for (const k of req) if (!(k in doc)) throw new Error(`Missing field: ${k}`);
-      if (typeof doc.run_count !== "number" || doc.run_count <= 0) throw new Error("run_count must be > 0");
-      if (typeof doc.latency_seconds?.p95 !== "number") throw new Error("latency_seconds.p95 missing");
-      const warns = [];
-      if (doc.run_count < 100) warns.push(`n=${doc.run_count} < 100`);
-      if (!doc.commit_sha || doc.commit_sha === "uncommitted") warns.push("no commit_sha");
-      if (doc.artifact_origin !== "PRODUCTION_TELEMETRY") warns.push(doc.artifact_origin || "UNLABELED");
-      return warns;
-    }
+  const row = modelState.tiers[tier];
+  row.succPct = Number((doc.success_rate * 100).toFixed(2));
+  row.errPct = Number((doc.observed_error_rate * 100).toFixed(3));
+  row.hitlPerTask = Number((doc.approval_prompt_count / doc.run_count).toFixed(4));
+  row.canaryPct = Number((doc.canary_pass_rate * 100).toFixed(2));
+  row.p95s = Number(doc.latency_seconds.p95);
+  if (typeof doc.unit_compute_cost_usd === "number") {
+    row.tokenCost = doc.unit_compute_cost_usd;
+  }
 
-    function syncInputsFromState() {
-      document.getElementById("monthly-tasks").value = state.monthlyTasks;
-      document.getElementById("amort-months").value = state.amortMonths;
-      document.getElementById("business-value").value = state.businessValue;
-      document.getElementById("incident-loss").value = state.incidentLoss;
-      document.getElementById("reviewer-rate").value = state.reviewerRate;
-      document.getElementById("hitl-mins").value = state.hitlMins;
-      document.getElementById("fatigue-cap").value = state.fatigueCap;
-      document.getElementById("fatigue-penalty").value = state.fatiguePenalty;
-    }
+  fieldOrigin[tier] = {
+    succ: "RECEIPT",
+    err: "RECEIPT",
+    hitl: "RECEIPT",
+    canary: "RECEIPT",
+    p95: "RECEIPT"
+  };
 
-    function readInputsIntoState() {
-      state.monthlyTasks = Math.max(1, Number(document.getElementById("monthly-tasks").value) || 1);
-      state.amortMonths = Math.max(1, Number(document.getElementById("amort-months").value) || 1);
-      state.businessValue = Math.max(0, Number(document.getElementById("business-value").value) || 0);
-      state.incidentLoss = Math.max(0, Number(document.getElementById("incident-loss").value) || 0);
-      state.reviewerRate = Math.max(0, Number(document.getElementById("reviewer-rate").value) || 0);
-      state.hitlMins = Math.max(0, Number(document.getElementById("hitl-mins").value) || 0);
-      state.fatigueCap = Math.max(0, Number(document.getElementById("fatigue-cap").value) || 0);
-      state.fatiguePenalty = Math.max(0, Number(document.getElementById("fatigue-penalty").value) || 0);
-    }
+  document.getElementById("receipt-status").textContent =
+    `${tier} loaded from ${doc.workflow_id} (n=${doc.run_count}, sha=${doc.commit_sha || "none"})` +
+    (warnings.length ? ` | Warnings: ${warnings.join("; ")}` : "");
+}
 
-    function calc() {
-      readInputsIntoState();
-      const tbody = document.getElementById("tier-rows");
-      tbody.innerHTML = "";
-      let prev = null;
-      const hurdles = [];
+function renderBreakEven(tier, calcRow, inputs) {
+  const el = document.getElementById("breakeven-readout");
+  if (!el || tier === "L0") return;
+  const hurdleCost = calcRow.tokenCost + calcRow.hitlCost + calcRow.errLoss + calcRow.buildPerTask;
+  const minDeltaLiftPct = inputs.businessValue > 0 ? (hurdleCost / inputs.businessValue) * 100 : Infinity;
+  const origin = fieldOrigin[tier]?.succ || "PRESET";
+  el.innerHTML = `
+    <span><strong>${tier} Origin:</strong> ${origin}</span>
+    <span><strong>Break-Even dLift:</strong> ${Number.isFinite(minDeltaLiftPct) ? minDeltaLiftPct.toFixed(2) + "%" : "N/A"}</span>
+    <span><strong>Hurdle Cost/Task:</strong> $${hurdleCost.toFixed(2)}</span>
+    <span><strong>Fatigue Cap (HITL/T):</strong> ${inputs.fatigueThreshold.toFixed(2)}</span>
+  `;
+}
 
-      for (const tier of TIERS) {
-        const t = state.tiers[tier];
-        const tr = document.createElement("tr");
+document.getElementById("receipt-file")?.addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  const tier = document.getElementById("receipt-tier").value;
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    applyReceiptToTier(tier, parsed, window.__ROI_STATE__);
+    window.calc?.();
+  } catch (err) {
+    document.getElementById("receipt-status").textContent = `Receipt rejected: ${err.message}`;
+  }
+});
 
-        let dLiftText = "base";
-        let adjErrPct = t.errPct;
-        let netTaskText = "base";
-        let monthlyText = "base";
-        let netCls = "";
-
-        if (prev !== null) {
-          const dLift = (t.succPct - prev.succPct) / 100;
-          const gross = dLift * state.businessValue;
-          const hitlCost = t.hitlPerTask * (state.hitlMins / 60) * state.reviewerRate;
-          const fatigueExcess = Math.max(0, t.hitlPerTask - state.fatigueCap);
-          const canaryGap = Math.max(0, 1 - t.canaryPct / 100);
-          adjErrPct = Math.min(100, t.errPct * (1 + fatigueExcess * state.fatiguePenalty + canaryGap * 0.5 * state.fatiguePenalty));
-          const errLoss = (adjErrPct / 100) * state.incidentLoss;
-          const buildPerTask = t.build / (state.monthlyTasks * state.amortMonths);
-          const hurdle = t.tokenCost + hitlCost + errLoss + buildPerTask;
-          const netTask = gross - hurdle;
-          const monthly = netTask * state.monthlyTasks;
-
-          dLiftText = `${dLift >= 0 ? "+" : ""}${(dLift * 100).toFixed(1)}%`;
-          netTaskText = `${netTask >= 0 ? "+" : ""}$${netTask.toFixed(2)}`;
-          monthlyText = `${monthly >= 0 ? "+" : ""}$${Math.round(monthly).toLocaleString()}`;
-          netCls = netTask >= 0 ? "pos" : "neg";
-
-          const minLiftPct = state.businessValue > 0 ? (hurdle / state.businessValue) * 100 : Infinity;
-          hurdles.push(`<div class="kpi"><strong>${tier} (${origins[tier]})</strong>Break-even dLift: ${Number.isFinite(minLiftPct) ? minLiftPct.toFixed(2) + "%" : "N/A"} | Hurdle: $${hurdle.toFixed(2)}</div>`);
-        }
-
-        const badgeClass = origins[tier] === "RECEIPT" ? "badge receipt" : origins[tier] === "MANUAL" ? "badge manual" : "badge";
-        tr.innerHTML = `
-          <td>${tier}<span class="${badgeClass}">${origins[tier]}</span></td>
-          <td><input data-tier="${tier}" data-field="build" type="number" value="${t.build}" /></td>
-          <td><input data-tier="${tier}" data-field="succPct" type="number" step="0.1" value="${t.succPct}" /></td>
-          <td>${dLiftText}</td>
-          <td><input data-tier="${tier}" data-field="tokenCost" type="number" step="0.01" value="${t.tokenCost}" /></td>
-          <td><input data-tier="${tier}" data-field="p95s" type="number" step="0.1" value="${t.p95s}" /></td>
-          <td><input data-tier="${tier}" data-field="hitlPerTask" type="number" step="0.01" value="${t.hitlPerTask}" /></td>
-          <td><input data-tier="${tier}" data-field="errPct" type="number" step="0.05" value="${t.errPct}" /></td>
-          <td><input data-tier="${tier}" data-field="canaryPct" type="number" step="0.5" value="${t.canaryPct}" /></td>
-          <td>${adjErrPct.toFixed(2)}%</td>
-          <td class="${netCls}">${netTaskText}</td>
-          <td class="${netCls}">${monthlyText}</td>
-        `;
-        tbody.appendChild(tr);
-        prev = t;
-      }
-
-      tbody.querySelectorAll("input").forEach(inp => {
-        inp.addEventListener("change", () => {
-          const { tier, field } = inp.dataset;
-          state.tiers[tier][field] = Number(inp.value) || 0;
-          origins[tier] = "MANUAL";
-          calc();
-        });
-      });
-
-      document.getElementById("breakeven-readout").innerHTML = hurdles.join("");
-      window.__ROI_STATE__ = state;
-    }
-
-    async function loadWorkflowsJson() {
-      try {
-        const res = await fetch("../workflows/generic_workflow.json", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (Array.isArray(data?.workflows) && data.workflows.length) {
-          const mapped = {};
-          for (const w of data.workflows) {
-            if (!w.id || !w.tiers) continue;
-            mapped[w.id] = {
-              name: w.name || w.id,
-              monthlyTasks: w.monthly_tasks ?? 10000,
-              amortMonths: w.amortization_months ?? 12,
-              businessValue: w.business_value ?? 25,
-              incidentLoss: w.incident_loss ?? 300,
-              reviewerRate: w.reviewer_hourly_rate ?? 65,
-              hitlMins: w.hitl_minutes_per_prompt ?? 2.5,
-              fatigueCap: w.fatigue_threshold ?? 0.22,
-              fatiguePenalty: w.fatigue_error_penalty ?? 0.40,
-              tiers: w.tiers
-            };
-          }
-          if (Object.keys(mapped).length) {
-            workflows = mapped;
-            currentKey = Object.keys(mapped)[0];
-            state = cloneData(workflows[currentKey]);
-          }
-        }
-      } catch (_) { /* keep fallback presets */ }
-    }
-
-    function populateWorkflowSelect() {
-      const sel = document.getElementById("workflow-select");
-      sel.innerHTML = Object.entries(workflows)
-        .map(([k, v]) => `<option value="${k}">${v.name}</option>`)
-        .join("");
-      sel.value = currentKey;
-      sel.addEventListener("change", () => {
-        currentKey = sel.value;
-        state = cloneData(workflows[currentKey]);
-        receipts = { L0: null, L1: null, L2: null, L3: null };
-        origins = Object.fromEntries(TIERS.map(t => [t, "PRESET"]));
-        syncInputsFromState();
-        document.getElementById("receipt-status").textContent = "Origin: PRESET — loaded preset.";
-        calc();
-      });
-    }
-
-    document.getElementById("receipt-file").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      const tier = document.getElementById("receipt-tier").value;
-      if (!file) return;
-      try {
-        const doc = JSON.parse(await file.text());
-        const warns = validateReceipt(doc);
-        receipts[tier] = doc;
-        const row = state.tiers[tier];
-        row.succPct = Number(((doc.success_rate ?? 0) * 100).toFixed(2));
-        row.errPct = Number((doc.observed_error_rate * 100).toFixed(3));
-        row.hitlPerTask = Number((doc.approval_prompt_count / doc.run_count).toFixed(4));
-        row.canaryPct = Number((doc.canary_pass_rate * 100).toFixed(2));
-        row.p95s = Number(doc.latency_seconds.p95);
-        if (typeof doc.unit_compute_cost_usd === "number") row.tokenCost = doc.unit_compute_cost_usd;
-        origins[tier] = "RECEIPT";
-        document.getElementById("receipt-status").textContent =
-          `${tier} RECEIPT loaded (${doc.workflow_id}, n=${doc.run_count}, sha=${doc.commit_sha || "none"})` +
-          (warns.length ? ` | Flags: ${warns.join(", ")}` : "");
-        calc();
-      } catch (err) {
-        document.getElementById("receipt-status").textContent = `Receipt rejected: ${err.message}`;
-      }
-    });
-
-    document.getElementById("clear-receipts").addEventListener("click", () => {
-      state = cloneData(workflows[currentKey]);
-      receipts = { L0: null, L1: null, L2: null, L3: null };
-      origins = Object.fromEntries(TIERS.map(t => [t, "PRESET"]));
-      syncInputsFromState();
-      document.getElementById("receipt-status").textContent = "Origin: PRESET — reset to workflow defaults.";
-      calc();
-    });
-
-    document.getElementById("export-json").addEventListener("click", () => {
-      const payload = { workflow_key: currentKey, origins, receipts_meta: receipts, state };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `${currentKey}_roi_audit.json`;
-      a.click();
-    });
-
-    ["monthly-tasks", "amort-months", "business-value", "incident-loss", "reviewer-rate", "hitl-mins", "fatigue-cap", "fatigue-penalty"]
-      .forEach(id => document.getElementById(id).addEventListener("change", calc));
-
-    (async () => {
-      await loadWorkflowsJson();
-      populateWorkflowSelect();
-      syncInputsFromState();
-      calc();
-    })();
-  </script>
-</body>
-</html>
+document.getElementById("clear-receipts")?.addEventListener("click", () => {
+  for (const tier of ["L0", "L1", "L2", "L3"]) {
+    receiptByTier[tier] = null;
+    fieldOrigin[tier] = { succ: "PRESET", err: "PRESET", hitl: "PRESET", canary: "PRESET", p95: "PRESET" };
+  }
+  document.getElementById("receipt-status").textContent =
+    "Origin: PRESET — load *_report.json receipts to stamp RECEIPT telemetry.";
+  window.resetPreset?.();
+});
+</script>
