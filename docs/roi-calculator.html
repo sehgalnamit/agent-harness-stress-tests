@@ -326,35 +326,44 @@
     }
 
     async function loadWorkflowsJson() {
-      try {
-        const res = await fetch("../workflows/generic_workflow.json", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (Array.isArray(data?.workflows) && data.workflows.length) {
-          const mapped = {};
-          for (const w of data.workflows) {
-            if (!w.id || !w.tiers) continue;
-            mapped[w.id] = {
-              name: w.name || w.id,
-              monthlyTasks: w.monthly_tasks ?? 10000,
-              amortMonths: w.amortization_months ?? 12,
-              businessValue: w.business_value ?? 25,
-              incidentLoss: w.incident_loss ?? 300,
-              reviewerRate: w.reviewer_hourly_rate ?? 65,
-              hitlMins: w.hitl_minutes_per_prompt ?? 2.5,
-              fatigueCap: w.fatigue_threshold ?? 0.22,
-              fatiguePenalty: w.fatigue_error_penalty ?? 0.40,
-              tiers: w.tiers
-            };
-          }
-          if (Object.keys(mapped).length) {
-            workflows = mapped;
-            currentKey = Object.keys(mapped)[0];
-            state = cloneData(workflows[currentKey]);
-          }
-        }
-      } catch (_) { /* keep fallback presets */ }
-    }
+  const paths = [
+    "../workflows/generic_workflow.json",
+    "./workflows/generic_workflow.json",
+    "workflows/generic_workflow.json"
+  ];
+  for (const path of paths) {
+    try {
+      const res = await fetch(path, { cache: "no-store" });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const list = Array.isArray(data?.workflows) ? data.workflows : [];
+      const mapped = {};
+      for (const w of list) {
+        if (!w.id || !w.tiers) continue;
+        mapped[w.id] = {
+          name: w.name || w.id,
+          monthlyTasks: w.monthly_tasks ?? 10000,
+          amortMonths: w.amortization_months ?? 12,
+          businessValue: w.business_value ?? 25,
+          incidentLoss: w.incident_loss ?? 300,
+          reviewerRate: w.reviewer_hourly_rate ?? 65,
+          hitlMins: w.hitl_minutes_per_prompt ?? 2.5,
+          fatigueCap: w.fatigue_threshold ?? 0.22,
+          fatiguePenalty: w.fatigue_error_penalty ?? 0.40,
+          tiers: w.tiers
+        };
+      }
+      if (Object.keys(mapped).length) {
+        workflows = mapped;
+        currentKey = Object.keys(mapped)[0];
+        state = cloneData(workflows[currentKey]);
+        return;
+      }
+    } catch (_) {}
+  }
+  document.getElementById("receipt-status").textContent =
+    "Origin: PRESET — workflow JSON not found; showing 2 fallback presets.";
+}
 
     function populateWorkflowSelect() {
       const sel = document.getElementById("workflow-select");
