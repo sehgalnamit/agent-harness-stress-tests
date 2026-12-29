@@ -9,6 +9,7 @@ on:
       - "scripts/roi_math.py"
       - "tests/test_roi_receipts.py"
       - "docs/roi-calculator.html"
+      - "workflows/generic_workflow.json"
   pull_request:
     branches: ["main"]
     paths:
@@ -16,6 +17,7 @@ on:
       - "scripts/roi_math.py"
       - "tests/test_roi_receipts.py"
       - "docs/roi-calculator.html"
+      - "workflows/generic_workflow.json"
 
 jobs:
   verify-and-emit:
