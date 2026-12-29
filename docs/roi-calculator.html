@@ -185,27 +185,141 @@
 
   <script>
     const TIERS = ["L0", "L1", "L2", "L3"];
-    const FALLBACK_WORKFLOWS = {
-      banking_ato_triage_l2: {
-        name: "Banking ATO Triage (L2 Sweet Spot)",
-        monthlyTasks: 50000, amortMonths: 12, businessValue: 18, incidentLoss: 350,
-        reviewerRate: 65, hitlMins: 2.5, fatigueCap: 0.22, fatiguePenalty: 0.40,
-        tiers: {
-          L0: { build: 15000, succPct: 72, tokenCost: 0.01, p95s: 0.12, hitlPerTask: 0.18, errPct: 0.80, canaryPct: 96 },
-          L1: { build: 35000, succPct: 81, tokenCost: 0.06, p95s: 1.80, hitlPerTask: 0.16, errPct: 0.55, canaryPct: 95 },
-          L2: { build: 65000, succPct: 91, tokenCost: 0.14, p95s: 3.20, hitlPerTask: 0.09, errPct: 0.18, canaryPct: 98 },
-          L3: { build: 150000, succPct: 93, tokenCost: 0.78, p95s: 11.40, hitlPerTask: 0.14, errPct: 0.15, canaryPct: 97 }
-        }
-      },
-      insurance_siu_rings: {
-        name: "Insurance SIU Fraud Rings (Async)",
-        monthlyTasks: 4000, amortMonths: 12, businessValue: 240, incidentLoss: 1200,
-        reviewerRate: 95, hitlMins: 4.0, fatigueCap: 0.22, fatiguePenalty: 0.40,
-        tiers: {
-          L0: { build: 25000, succPct: 48, tokenCost: 0.05, p95s: 0.20, hitlPerTask: 0.45, errPct: 1.80, canaryPct: 88 },
-          L1: { build: 50000, succPct: 61, tokenCost: 0.18, p95s: 2.40, hitlPerTask: 0.36, errPct: 1.10, canaryPct: 91 },
-          L2: { build: 95000, succPct: 76, tokenCost: 0.45, p95s: 6.10, hitlPerTask: 0.22, errPct: 0.45, canaryPct: 95 },
-          L3: { build: 165000, succPct: 89, tokenCost: 1.12, p95s: 12.50, hitlPerTask: 0.10, errPct: 0.15, canaryPct: 98 }
+
+    const RAW_FALLBACK_CATALOG = {
+      default_workflow: "insurance_siu_rings",
+      workflows: {
+        fraud_sanctions_l0: {
+          workflow_name: "Sanctions, OFAC & Duplicate ID Gate (L0)",
+          monthly_tasks: 120000, amortization_months: 12, business_value_per_success: 25.0,
+          avg_error_incident_cost: 1200.0, reviewer_hourly_rate: 70.0, avg_hitl_minutes: 2.0,
+          fatigue_threshold_prompts: 0.20, fatigue_error_penalty: 0.35,
+          levels: [
+            { build_cost: 15000, success_rate: 0.98, tokens_latency_cost: 0.005, p95_latency_sec: 0.1, hitl_prompts_per_task: 0.03, error_rate: 0.0008, canary_pass_rate: 1.0 },
+            { build_cost: 40000, success_rate: 0.98, tokens_latency_cost: 0.08, p95_latency_sec: 1.4, hitl_prompts_per_task: 0.12, error_rate: 0.002, canary_pass_rate: 0.96 },
+            { build_cost: 85000, success_rate: 0.99, tokens_latency_cost: 0.30, p95_latency_sec: 3.8, hitl_prompts_per_task: 0.10, error_rate: 0.001, canary_pass_rate: 0.97 },
+            { build_cost: 180000, success_rate: 0.99, tokens_latency_cost: 1.05, p95_latency_sec: 9.5, hitl_prompts_per_task: 0.14, error_rate: 0.0008, canary_pass_rate: 0.95 }
+          ]
+        },
+        banking_card_velocity_l0: {
+          workflow_name: "Banking Card Velocity & BIN Blocks (L0)",
+          monthly_tasks: 250000, amortization_months: 12, business_value_per_success: 14.0,
+          avg_error_incident_cost: 500.0, reviewer_hourly_rate: 60.0, avg_hitl_minutes: 1.0,
+          fatigue_threshold_prompts: 0.25, fatigue_error_penalty: 0.30,
+          levels: [
+            { build_cost: 18000, success_rate: 0.97, tokens_latency_cost: 0.003, p95_latency_sec: 0.08, hitl_prompts_per_task: 0.02, error_rate: 0.001, canary_pass_rate: 1.0 },
+            { build_cost: 45000, success_rate: 0.97, tokens_latency_cost: 0.07, p95_latency_sec: 1.2, hitl_prompts_per_task: 0.10, error_rate: 0.0025, canary_pass_rate: 0.95 },
+            { build_cost: 95000, success_rate: 0.98, tokens_latency_cost: 0.25, p95_latency_sec: 3.2, hitl_prompts_per_task: 0.08, error_rate: 0.0015, canary_pass_rate: 0.97 },
+            { build_cost: 200000, success_rate: 0.98, tokens_latency_cost: 0.90, p95_latency_sec: 8.5, hitl_prompts_per_task: 0.12, error_rate: 0.0012, canary_pass_rate: 0.95 }
+          ]
+        },
+        payroll_tax_l0: {
+          workflow_name: "Payroll Tax Withholding & Payslips (L0)",
+          monthly_tasks: 25000, amortization_months: 12, business_value_per_success: 12.0,
+          avg_error_incident_cost: 400.0, reviewer_hourly_rate: 55.0, avg_hitl_minutes: 1.5,
+          fatigue_threshold_prompts: 0.25, fatigue_error_penalty: 0.30,
+          levels: [
+            { build_cost: 6000, success_rate: 0.99, tokens_latency_cost: 0.005, p95_latency_sec: 0.1, hitl_prompts_per_task: 0.02, error_rate: 0.0005, canary_pass_rate: 1.0 },
+            { build_cost: 25000, success_rate: 0.99, tokens_latency_cost: 0.08, p95_latency_sec: 1.5, hitl_prompts_per_task: 0.12, error_rate: 0.002, canary_pass_rate: 0.96 },
+            { build_cost: 60000, success_rate: 0.99, tokens_latency_cost: 0.30, p95_latency_sec: 4.0, hitl_prompts_per_task: 0.10, error_rate: 0.001, canary_pass_rate: 0.97 },
+            { build_cost: 140000, success_rate: 0.99, tokens_latency_cost: 1.10, p95_latency_sec: 10.0, hitl_prompts_per_task: 0.15, error_rate: 0.0008, canary_pass_rate: 0.95 }
+          ]
+        },
+        hotels_folio_tax_l0: {
+          workflow_name: "Hotel Folio Math & City Tax Rules (L0)",
+          monthly_tasks: 45000, amortization_months: 12, business_value_per_success: 15.0,
+          avg_error_incident_cost: 250.0, reviewer_hourly_rate: 45.0, avg_hitl_minutes: 1.2,
+          fatigue_threshold_prompts: 0.25, fatigue_error_penalty: 0.30,
+          levels: [
+            { build_cost: 7000, success_rate: 0.98, tokens_latency_cost: 0.004, p95_latency_sec: 0.1, hitl_prompts_per_task: 0.02, error_rate: 0.0008, canary_pass_rate: 1.0 },
+            { build_cost: 22000, success_rate: 0.98, tokens_latency_cost: 0.06, p95_latency_sec: 1.3, hitl_prompts_per_task: 0.10, error_rate: 0.002, canary_pass_rate: 0.96 },
+            { build_cost: 55000, success_rate: 0.99, tokens_latency_cost: 0.24, p95_latency_sec: 3.5, hitl_prompts_per_task: 0.08, error_rate: 0.0012, canary_pass_rate: 0.97 },
+            { build_cost: 125000, success_rate: 0.99, tokens_latency_cost: 0.85, p95_latency_sec: 9.0, hitl_prompts_per_task: 0.12, error_rate: 0.001, canary_pass_rate: 0.95 }
+          ]
+        },
+        education_credits_l0: {
+          workflow_name: "University Degree & Credit Audit (L0)",
+          monthly_tasks: 15000, amortization_months: 12, business_value_per_success: 35.0,
+          avg_error_incident_cost: 600.0, reviewer_hourly_rate: 50.0, avg_hitl_minutes: 2.0,
+          fatigue_threshold_prompts: 0.25, fatigue_error_penalty: 0.30,
+          levels: [
+            { build_cost: 10000, success_rate: 0.96, tokens_latency_cost: 0.005, p95_latency_sec: 0.2, hitl_prompts_per_task: 0.04, error_rate: 0.001, canary_pass_rate: 1.0 },
+            { build_cost: 26000, success_rate: 0.96, tokens_latency_cost: 0.07, p95_latency_sec: 1.4, hitl_prompts_per_task: 0.14, error_rate: 0.003, canary_pass_rate: 0.96 },
+            { build_cost: 62000, success_rate: 0.97, tokens_latency_cost: 0.28, p95_latency_sec: 3.8, hitl_prompts_per_task: 0.11, error_rate: 0.0018, canary_pass_rate: 0.97 },
+            { build_cost: 140000, success_rate: 0.97, tokens_latency_cost: 0.95, p95_latency_sec: 9.5, hitl_prompts_per_task: 0.15, error_rate: 0.0015, canary_pass_rate: 0.95 }
+          ]
+        },
+        insurance_fnol_triage_l1: {
+          workflow_name: "Insurance FNOL Completeness & Routing (L1)",
+          monthly_tasks: 35000, amortization_months: 12, business_value_per_success: 30.0,
+          avg_error_incident_cost: 220.0, reviewer_hourly_rate: 60.0, avg_hitl_minutes: 1.5,
+          fatigue_threshold_prompts: 0.28, fatigue_error_penalty: 0.30,
+          levels: [
+            { build_cost: 9000, success_rate: 0.48, tokens_latency_cost: 0.01, p95_latency_sec: 0.2, hitl_prompts_per_task: 0.22, error_rate: 0.007, canary_pass_rate: 1.0 },
+            { build_cost: 22000, success_rate: 0.84, tokens_latency_cost: 0.06, p95_latency_sec: 1.3, hitl_prompts_per_task: 0.10, error_rate: 0.004, canary_pass_rate: 0.97 },
+            { build_cost: 65000, success_rate: 0.87, tokens_latency_cost: 0.32, p95_latency_sec: 4.2, hitl_prompts_per_task: 0.11, error_rate: 0.0025, canary_pass_rate: 0.98 },
+            { build_cost: 150000, success_rate: 0.89, tokens_latency_cost: 1.00, p95_latency_sec: 10.0, hitl_prompts_per_task: 0.15, error_rate: 0.002, canary_pass_rate: 0.95 }
+          ]
+        },
+        healthcare_dup_invoice_l1: {
+          workflow_name: "Healthcare Duplicate Invoice & NPI Check (L1)",
+          monthly_tasks: 50000, amortization_months: 12, business_value_per_success: 22.0,
+          avg_error_incident_cost: 180.0, reviewer_hourly_rate: 55.0, avg_hitl_minutes: 1.2,
+          fatigue_threshold_prompts: 0.28, fatigue_error_penalty: 0.30,
+          levels: [
+            { build_cost: 8000, success_rate: 0.50, tokens_latency_cost: 0.01, p95_latency_sec: 0.2, hitl_prompts_per_task: 0.20, error_rate: 0.006, canary_pass_rate: 1.0 },
+            { build_cost: 20000, success_rate: 0.85, tokens_latency_cost: 0.05, p95_latency_sec: 1.1, hitl_prompts_per_task: 0.09, error_rate: 0.0035, canary_pass_rate: 0.97 },
+            { build_cost: 58000, success_rate: 0.88, tokens_latency_cost: 0.28, p95_latency_sec: 3.8, hitl_prompts_per_task: 0.10, error_rate: 0.0022, canary_pass_rate: 0.98 },
+            { build_cost: 135000, success_rate: 0.90, tokens_latency_cost: 0.90, p95_latency_sec: 9.2, hitl_prompts_per_task: 0.14, error_rate: 0.0018, canary_pass_rate: 0.96 }
+          ]
+        },
+        hotels_review_routing_l1: {
+          workflow_name: "Hotel Guest Review Sentiment & Routing (L1)",
+          monthly_tasks: 32000, amortization_months: 12, business_value_per_success: 18.0,
+          avg_error_incident_cost: 95.0, reviewer_hourly_rate: 40.0, avg_hitl_minutes: 1.0,
+          fatigue_threshold_prompts: 0.30, fatigue_error_penalty: 0.25,
+          levels: [
+            { build_cost: 5000, success_rate: 0.44, tokens_latency_cost: 0.01, p95_latency_sec: 0.2, hitl_prompts_per_task: 0.16, error_rate: 0.007, canary_pass_rate: 1.0 },
+            { build_cost: 15000, success_rate: 0.86, tokens_latency_cost: 0.04, p95_latency_sec: 1.0, hitl_prompts_per_task: 0.07, error_rate: 0.003, canary_pass_rate: 0.97 },
+            { build_cost: 48000, success_rate: 0.88, tokens_latency_cost: 0.22, p95_latency_sec: 3.4, hitl_prompts_per_task: 0.09, error_rate: 0.002, canary_pass_rate: 0.98 },
+            { build_cost: 115000, success_rate: 0.90, tokens_latency_cost: 0.78, p95_latency_sec: 8.5, hitl_prompts_per_task: 0.12, error_rate: 0.0015, canary_pass_rate: 0.96 }
+          ]
+        },
+        education_feedback_l1: {
+          workflow_name: "Education Course Feedback & Tagging (L1)",
+          monthly_tasks: 40000, amortization_months: 12, business_value_per_success: 16.0,
+          avg_error_incident_cost: 120.0, reviewer_hourly_rate: 40.0, avg_hitl_minutes: 1.0,
+          fatigue_threshold_prompts: 0.30, fatigue_error_penalty: 0.25,
+          levels: [
+            { build_cost: 5000, success_rate: 0.45, tokens_latency_cost: 0.01, p95_latency_sec: 0.2, hitl_prompts_per_task: 0.15, error_rate: 0.006, canary_pass_rate: 1.0 },
+            { build_cost: 16000, success_rate: 0.86, tokens_latency_cost: 0.05, p95_latency_sec: 1.2, hitl_prompts_per_task: 0.08, error_rate: 0.004, canary_pass_rate: 0.97 },
+            { build_cost: 55000, success_rate: 0.89, tokens_latency_cost: 0.28, p95_latency_sec: 3.8, hitl_prompts_per_task: 0.10, error_rate: 0.002, canary_pass_rate: 0.98 },
+            { build_cost: 130000, success_rate: 0.91, tokens_latency_cost: 0.95, p95_latency_sec: 9.0, hitl_prompts_per_task: 0.14, error_rate: 0.0015, canary_pass_rate: 0.95 }
+          ]
+        },
+        insurance_underwriting_l2: {
+          workflow_name: "Insurance Commercial Underwriting Triage (L2)",
+          monthly_tasks: 10000, amortization_months: 12, business_value_per_success: 65.0,
+          avg_error_incident_cost: 900.0, reviewer_hourly_rate: 75.0, avg_hitl_minutes: 2.0,
+          fatigue_threshold_prompts: 0.25, fatigue_error_penalty: 0.35,
+          levels: [
+            { build_cost: 8000, success_rate: 0.55, tokens_latency_cost: 0.01, p95_latency_sec: 0.3, hitl_prompts_per_task: 0.05, error_rate: 0.004, canary_pass_rate: 1.0 },
+            { build_cost: 22000, success_rate: 0.74, tokens_latency_cost: 0.10, p95_latency_sec: 2.1, hitl_prompts_per_task: 0.22, error_rate: 0.008, canary_pass_rate: 0.96 },
+            { build_cost: 55000, success_rate: 0.88, tokens_latency_cost: 0.35, p95_latency_sec: 5.2, hitl_prompts_per_task: 0.16, error_rate: 0.002, canary_pass_rate: 0.97 },
+            { build_cost: 140000, success_rate: 0.92, tokens_latency_cost: 1.15, p95_latency_sec: 12.5, hitl_prompts_per_task: 0.24, error_rate: 0.0015, canary_pass_rate: 0.93 }
+          ]
+        },
+        insurance_siu_rings: {
+          workflow_name: "Insurance SIU Fraud Rings (Async)",
+          monthly_tasks: 4000, amortization_months: 12, business_value_per_success: 240.0,
+          avg_error_incident_cost: 1200.0, reviewer_hourly_rate: 95.0, avg_hitl_minutes: 4.0,
+          fatigue_threshold_prompts: 0.22, fatigue_error_penalty: 0.40,
+          levels: [
+            { build_cost: 25000, success_rate: 0.48, tokens_latency_cost: 0.05, p95_latency_sec: 0.20, hitl_prompts_per_task: 0.45, error_rate: 0.018, canary_pass_rate: 0.88 },
+            { build_cost: 50000, success_rate: 0.61, tokens_latency_cost: 0.18, p95_latency_sec: 2.40, hitl_prompts_per_task: 0.36, error_rate: 0.011, canary_pass_rate: 0.91 },
+            { build_cost: 95000, success_rate: 0.76, tokens_latency_cost: 0.45, p95_latency_sec: 6.10, hitl_prompts_per_task: 0.22, error_rate: 0.0045, canary_pass_rate: 0.95 },
+            { build_cost: 165000, success_rate: 0.89, tokens_latency_cost: 1.12, p95_latency_sec: 12.50, hitl_prompts_per_task: 0.10, error_rate: 0.0015, canary_pass_rate: 0.98 }
+          ]
         }
       }
     };
@@ -214,8 +328,68 @@
       return typeof structuredClone === "function" ? structuredClone(obj) : JSON.parse(JSON.stringify(obj));
     }
 
-    let workflows = cloneData(FALLBACK_WORKFLOWS);
-    let currentKey = "banking_ato_triage_l2";
+    function normalizeCatalog(data) {
+      const mapped = {};
+      if (data?.workflows && !Array.isArray(data.workflows) && typeof data.workflows === "object") {
+        for (const [id, w] of Object.entries(data.workflows)) {
+          const tiers = {};
+          if (Array.isArray(w.levels)) {
+            TIERS.forEach((tier, idx) => {
+              const lv = w.levels[idx] || {};
+              tiers[tier] = {
+                build: Number(lv.build_cost ?? 0),
+                succPct: Number(((lv.success_rate ?? 0) * 100).toFixed(2)),
+                tokenCost: Number(lv.tokens_latency_cost ?? 0),
+                p95s: Number(lv.p95_latency_sec ?? 0),
+                hitlPerTask: Number(lv.hitl_prompts_per_task ?? 0),
+                errPct: Number(((lv.error_rate ?? 0) * 100).toFixed(3)),
+                canaryPct: Number(((lv.canary_pass_rate ?? 1) * 100).toFixed(2))
+              };
+            });
+          } else if (w.tiers) {
+            for (const tier of TIERS) tiers[tier] = w.tiers[tier];
+          }
+          if (Object.keys(tiers).length === 4) {
+            mapped[id] = {
+              name: w.workflow_name || w.name || id,
+              monthlyTasks: w.monthly_tasks ?? 10000,
+              amortMonths: w.amortization_months ?? 12,
+              businessValue: w.business_value_per_success ?? w.business_value ?? 25,
+              incidentLoss: w.avg_error_incident_cost ?? w.incident_loss ?? 300,
+              reviewerRate: w.reviewer_hourly_rate ?? 65,
+              hitlMins: w.avg_hitl_minutes ?? w.hitl_minutes_per_prompt ?? 2.5,
+              fatigueCap: w.fatigue_threshold_prompts ?? w.fatigue_threshold ?? 0.22,
+              fatiguePenalty: w.fatigue_error_penalty ?? 0.40,
+              tiers
+            };
+          }
+        }
+      } else if (Array.isArray(data?.workflows)) {
+        for (const w of data.workflows) {
+          if (!w.id || !w.tiers) continue;
+          mapped[w.id] = {
+            name: w.name || w.id,
+            monthlyTasks: w.monthly_tasks ?? 10000,
+            amortMonths: w.amortization_months ?? 12,
+            businessValue: w.business_value ?? 25,
+            incidentLoss: w.incident_loss ?? 300,
+            reviewerRate: w.reviewer_hourly_rate ?? 65,
+            hitlMins: w.hitl_minutes_per_prompt ?? 2.5,
+            fatigueCap: w.fatigue_threshold ?? 0.22,
+            fatiguePenalty: w.fatigue_error_penalty ?? 0.40,
+            tiers: w.tiers
+          };
+        }
+      }
+      const defaultKey = (data?.default_workflow && mapped[data.default_workflow])
+        ? data.default_workflow
+        : Object.keys(mapped)[0];
+      return { mapped, defaultKey };
+    }
+
+    const fallbackNorm = normalizeCatalog(RAW_FALLBACK_CATALOG);
+    let workflows = cloneData(fallbackNorm.mapped);
+    let currentKey = fallbackNorm.defaultKey;
     let state = cloneData(workflows[currentKey]);
     let receipts = { L0: null, L1: null, L2: null, L3: null };
     let origins = Object.fromEntries(TIERS.map(t => [t, "PRESET"]));
@@ -326,44 +500,30 @@
     }
 
     async function loadWorkflowsJson() {
-  const paths = [
-    "../workflows/generic_workflow.json",
-    "./workflows/generic_workflow.json",
-    "workflows/generic_workflow.json"
-  ];
-  for (const path of paths) {
-    try {
-      const res = await fetch(path, { cache: "no-store" });
-      if (!res.ok) continue;
-      const data = await res.json();
-      const list = Array.isArray(data?.workflows) ? data.workflows : [];
-      const mapped = {};
-      for (const w of list) {
-        if (!w.id || !w.tiers) continue;
-        mapped[w.id] = {
-          name: w.name || w.id,
-          monthlyTasks: w.monthly_tasks ?? 10000,
-          amortMonths: w.amortization_months ?? 12,
-          businessValue: w.business_value ?? 25,
-          incidentLoss: w.incident_loss ?? 300,
-          reviewerRate: w.reviewer_hourly_rate ?? 65,
-          hitlMins: w.hitl_minutes_per_prompt ?? 2.5,
-          fatigueCap: w.fatigue_threshold ?? 0.22,
-          fatiguePenalty: w.fatigue_error_penalty ?? 0.40,
-          tiers: w.tiers
-        };
+      const paths = [
+        "../workflows/generic_workflow.json",
+        "./workflows/generic_workflow.json",
+        "workflows/generic_workflow.json"
+      ];
+      for (const path of paths) {
+        try {
+          const res = await fetch(path, { cache: "no-store" });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const { mapped, defaultKey } = normalizeCatalog(data);
+          if (Object.keys(mapped).length) {
+            workflows = mapped;
+            currentKey = defaultKey;
+            state = cloneData(workflows[currentKey]);
+            document.getElementById("receipt-status").textContent =
+              `Origin: PRESET — loaded ${Object.keys(mapped).length} workflows from ${path}.`;
+            return;
+          }
+        } catch (_) {}
       }
-      if (Object.keys(mapped).length) {
-        workflows = mapped;
-        currentKey = Object.keys(mapped)[0];
-        state = cloneData(workflows[currentKey]);
-        return;
-      }
-    } catch (_) {}
-  }
-  document.getElementById("receipt-status").textContent =
-    "Origin: PRESET — workflow JSON not found; showing 2 fallback presets.";
-}
+      document.getElementById("receipt-status").textContent =
+        `Origin: PRESET — using built-in catalog (${Object.keys(workflows).length} workflows).`;
+    }
 
     function populateWorkflowSelect() {
       const sel = document.getElementById("workflow-select");
@@ -417,23 +577,4 @@
     });
 
     document.getElementById("export-json").addEventListener("click", () => {
-      const payload = { workflow_key: currentKey, origins, receipts_meta: receipts, state };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `${currentKey}_roi_audit.json`;
-      a.click();
-    });
-
-    ["monthly-tasks", "amort-months", "business-value", "incident-loss", "reviewer-rate", "hitl-mins", "fatigue-cap", "fatigue-penalty"]
-      .forEach(id => document.getElementById(id).addEventListener("change", calc));
-
-    (async () => {
-      await loadWorkflowsJson();
-      populateWorkflowSelect();
-      syncInputsFromState();
-      calc();
-    })();
-  </script>
-</body>
-</html>
+      const payload = {
