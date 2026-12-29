@@ -577,4 +577,23 @@
     });
 
     document.getElementById("export-json").addEventListener("click", () => {
-      const payload = {
+      const payload = { workflow_key: currentKey, origins, receipts_meta: receipts, state };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${currentKey}_roi_audit.json`;
+      a.click();
+    });
+
+    ["monthly-tasks", "amort-months", "business-value", "incident-loss", "reviewer-rate", "hitl-mins", "fatigue-cap", "fatigue-penalty"]
+      .forEach(id => document.getElementById(id).addEventListener("change", calc));
+
+    (async () => {
+      await loadWorkflowsJson();
+      populateWorkflowSelect();
+      syncInputsFromState();
+      calc();
+    })();
+  </script>
+</body>
+</html>
