@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Verify roi-calculator.html is complete
-        run: grep -qi "</html>" docs/roi-calculator.html && grep -q "tier-rows\|calc(" docs/roi-calculator.html
+ main
 
       - uses: actions/setup-python@v5
         with:
