@@ -187,7 +187,7 @@
     const TIERS = ["L0", "L1", "L2", "L3"];
 
     const RAW_FALLBACK_CATALOG = {
-      default_workflow: "insurance_siu_rings",
+      default_workflow: "banking_ato_triage_l2",
       workflows: {
         fraud_sanctions_l0: {
           workflow_name: "Sanctions, OFAC & Duplicate ID Gate (L0)",
@@ -319,6 +319,18 @@
             { build_cost: 50000, success_rate: 0.61, tokens_latency_cost: 0.18, p95_latency_sec: 2.40, hitl_prompts_per_task: 0.36, error_rate: 0.011, canary_pass_rate: 0.91 },
             { build_cost: 95000, success_rate: 0.76, tokens_latency_cost: 0.45, p95_latency_sec: 6.10, hitl_prompts_per_task: 0.22, error_rate: 0.0045, canary_pass_rate: 0.95 },
             { build_cost: 165000, success_rate: 0.89, tokens_latency_cost: 1.12, p95_latency_sec: 12.50, hitl_prompts_per_task: 0.10, error_rate: 0.0015, canary_pass_rate: 0.98 }
+          ]
+        },
+        banking_ato_triage_l2: {
+          workflow_name: "Banking Account-Takeover & Step-Up Shield (L2)",
+          monthly_tasks: 50000, amortization_months: 12, business_value_per_success: 18.0,
+          avg_error_incident_cost: 350.0, reviewer_hourly_rate: 65.0, avg_hitl_minutes: 2.5,
+          fatigue_threshold_prompts: 0.22, fatigue_error_penalty: 0.40,
+          levels: [
+            { build_cost: 15000, success_rate: 0.72, tokens_latency_cost: 0.01, p95_latency_sec: 0.12, hitl_prompts_per_task: 0.18, error_rate: 0.008, canary_pass_rate: 0.96 },
+            { build_cost: 35000, success_rate: 0.81, tokens_latency_cost: 0.06, p95_latency_sec: 1.80, hitl_prompts_per_task: 0.16, error_rate: 0.0055, canary_pass_rate: 0.95 },
+            { build_cost: 65000, success_rate: 0.91, tokens_latency_cost: 0.14, p95_latency_sec: 3.20, hitl_prompts_per_task: 0.09, error_rate: 0.0018, canary_pass_rate: 0.98 },
+            { build_cost: 150000, success_rate: 0.93, tokens_latency_cost: 0.78, p95_latency_sec: 11.40, hitl_prompts_per_task: 0.14, error_rate: 0.0015, canary_pass_rate: 0.97 }
           ]
         }
       }
