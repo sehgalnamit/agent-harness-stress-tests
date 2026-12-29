@@ -1,0 +1,30 @@
+name: Benchmark Receipts
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/run_tier_benchmarks.py"
+      - "scripts/roi_math.py"
+      - "tests/test_roi_receipts.py"
+      - "docs/roi-calculator.html"
+
+jobs:
+  verify-and-emit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run parity and receipt validation tests
+        run: pytest -q tests/test_roi_receipts.py
+      - name: Emit deterministic L0-L3 receipts
+        run: python3 scripts/run_tier_benchmarks.py --workflow all --runs 500 --seed 20261227
+      - name: Upload run receipts
+        uses: actions/upload-artifact@v4
+        with:
+          name: l0-l3-benchmark-receipts
+          path: artifacts/runs/**
+          retention-days: 90
