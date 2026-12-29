@@ -20,24 +20,33 @@ Baseline rule: **L0** is the zero-delta reference baseline (`base` for `dLift`, 
 
 ## Case 1: Real-Time Account Takeover Defense (`banking_ato_triage_l2`)
 
-* **Parameters:** Monthly volume: 50,000 | Payback window: 12 mo | Value/success: $18 | Incident loss: $350 | Reviewer: $65/hr (2.5 min/prompt) | Fatigue cap: 0.22 | Penalty: 0.40
-* **L0 (Rules):** Build $15K | Succ 72% | p95 0.12s | HITL/T 0.18 | Err 0.80% | Canary 96% | Compute $0.01 | Baseline
-* **L1 (LLM+Schema):** Build $35K | Succ 81% (+9%) | p95 1.80s | HITL/T 0.16 | Err 0.55% | Canary 95% | Compute $0.06 | Net/Task -$0.89 (-$44.5K/mo)
-* **L2 (Agent+Shield):** Build $65K | Succ 91% (+10%) | p95 3.20s | HITL/T 0.09 | Err 0.18% | Canary 98% | Compute $0.14 | Net/Task +$0.68 (+$34.0K/mo) -> **WINNER**
-* **L3 (Multi-Agent):** Build $150K | Succ 93% (+2%) | p95 11.40s | HITL/T 0.14 | Err 0.15% | Canary 97% | Compute $0.78 | Net/Task -$1.58 (-$79.0K/mo) -> **BACKFIRES**
+* **Parameters:** 50,000/mo | 12-mo payback | $18 value | $350 loss | $65/hr (2.5m) | cap 0.22 | penalty 0.40
+
+| Tier | Build | Succ (Δ) | p95 | HITL/T | Err | Canary | Compute | Net / Mo | Verdict |
+| :--- | ---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| L0 (Rules) | $15K | 72% | 0.12s | 0.18 | 0.80% | 96% | $0.01 | base | Baseline |
+| L1 (LLM+Schema) | $35K | 81% (+9%) | 1.80s | 0.16 | 0.55% | 95% | $0.06 | -$44.5K (-$0.89/t) | — |
+| L2 (Agent+Shield) | $65K | 91% (+10%) | 3.20s | 0.09 | 0.18% | 98% | $0.14 | +$34.0K (+$0.68/t) | **WINNER** |
+| L3 (Multi-Agent) | $150K | 93% (+2%) | 11.40s | 0.14 | 0.15% | 97% | $0.78 | -$79.0K (-$1.58/t) | **BACKFIRES** |
 
 ## Case 2: Async SIU Investigation Rings (`insurance_siu_rings`)
 
-* **Parameters:** Monthly volume: 4,000 | Payback window: 12 mo | Value/success: $240 | Incident loss: $1,200 | Reviewer: $95/hr (4.0 min/prompt) | Fatigue cap: 0.22 | Penalty: 0.40
-* **L0 (Rules):** Build $25K | Succ 48% | p95 0.20s | HITL/T 0.45 | Err 1.80% | Canary 88% | Compute $0.05 | Baseline
-* **L1 (LLM+Schema):** Build $50K | Succ 61% (+13%) | p95 2.40s | HITL/T 0.36 | Err 1.10% | Canary 91% | Compute $0.18 | Net/Task +$13.54 (+$54.2K/mo)
-* **L2 (Agent+Shield):** Build $95K | Succ 76% (+15%) | p95 6.10s | HITL/T 0.22 | Err 0.45% | Canary 95% | Compute $0.45 | Net/Task +$26.66 (+$106.6K/mo) -> **WINNER**
-* **L3 (Multi-Agent):** Build $165K | Succ 89% (+13%) | p95 12.50s | HITL/T 0.10 | Err 0.15% | Canary 98% | Compute $1.12 | Net/Task +$24.21 (+$96.8K/mo) -> **VIABLE WHEN HITL FATIGUE IS THE BOTTLENECK**
+* **Parameters:** 4,000/mo | 12-mo payback | $240 value | $1,200 loss | $95/hr (4.0m) | cap 0.22 | penalty 0.40
+
+| Tier | Build | Succ (Δ) | p95 | HITL/T | Err | Canary | Compute | Net / Mo | Verdict |
+| :--- | ---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| L0 (Rules) | $25K | 48% | 0.20s | 0.45 | 1.80% | 88% | $0.05 | base | Baseline |
+| L1 (LLM+Schema) | $50K | 61% (+13%) | 2.40s | 0.36 | 1.10% | 91% | $0.18 | +$54.2K (+$13.54/t) | — |
+| L2 (Agent+Shield) | $95K | 76% (+15%) | 6.10s | 0.22 | 0.45% | 95% | $0.45 | +$106.6K (+$26.66/t) | **WINNER** |
+| L3 (Multi-Agent) | $165K | 89% (+13%) | 12.50s | 0.10 | 0.15% | 98% | $1.12 | +$96.8K (+$24.21/t) | **VIABLE (HITL CAP)** |
 
 ## Case 3: Sanctions, OFAC & Duplicate ID Gate (`fraud_sanctions_l0`)
 
-* **Parameters:** Monthly volume: 120,000 | Payback window: 12 mo | Value/success: $25 | Incident loss: $1,200 | Reviewer: $70/hr (2.0 min/prompt) | Fatigue cap: 0.20 | Penalty: 0.35
-* **L0 (Rules):** Build $15K | Succ 98% | p95 0.10s | HITL/T 0.03 | Err 0.08% | Canary 100% | Compute $0.005 | Baseline -> **WINNER (CEILING)**
-* **L1 (LLM+Schema):** Build $40K | Succ 98% (+0%) | p95 1.40s | HITL/T 0.12 | Err 0.20% | Canary 96% | Compute $0.08 | Net/Task -$2.80 (-$336.5K/mo)
-* **L2 (Agent+Shield):** Build $85K | Succ 99% (+1%) | p95 3.80s | HITL/T 0.10 | Err 0.10% | Canary 97% | Compute $0.30 | Net/Task -$1.55 (-$185.8K/mo)
-* **L3 (Multi-Agent):** Build $180K | Succ 99% (+0%) | p95 9.50s | HITL/T 0.14 | Err 0.08% | Canary 95% | Compute $1.05 | Net/Task -$2.47 (-$296.4K/mo)
+* **Parameters:** 120,000/mo | 12-mo payback | $25 value | $1,200 loss | $70/hr (2.0m) | cap 0.20 | penalty 0.35
+
+| Tier | Build | Succ (Δ) | p95 | HITL/T | Err | Canary | Compute | Net / Mo | Verdict |
+| :--- | ---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| L0 (Rules) | $15K | 98% | 0.10s | 0.03 | 0.08% | 100% | $0.005 | base | **WINNER (CEILING)** |
+| L1 (LLM+Schema) | $40K | 98% (+0%) | 1.40s | 0.12 | 0.20% | 96% | $0.08 | -$336.5K (-$2.80/t) | — |
+| L2 (Agent+Shield) | $85K | 99% (+1%) | 3.80s | 0.10 | 0.10% | 97% | $0.30 | -$185.8K (-$1.55/t) | — |
+| L3 (Multi-Agent) | $180K | 99% (+0%) | 9.50s | 0.14 | 0.08% | 95% | $1.05 | -$296.4K (-$2.47/t) | — |
