@@ -3,506 +3,424 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generic Agent Harness ROI Calculator</title>
+  <title>L0-L3 Agent ROI Calculator & Receipt Auditor</title>
   <style>
     :root {
-      --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc;
-      --muted: #94a3b8; --accent: #38bdf8; --good: #22c55e; --bad: #f87171; --panel: #0b1220;
+      --bg: #0b1020;
+      --panel: #131b33;
+      --panel-2: #192444;
+      --text: #e6ecff;
+      --muted: #9fb0de;
+      --border: #2a3966;
+      --accent: #5aa9ff;
+      --good: #34d399;
+      --bad: #f87171;
+      --warn: #fbbf24;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; padding: 24px; background: var(--bg); color: var(--text); }
-    .wrap { max-width: 1320px; margin: 0 auto; }
-    .top-hdr { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    h1 { margin: 0; font-size: 1.45rem; }
-    .controls-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .inspector {
-      background: var(--panel); border: 1px solid var(--accent); border-radius: 10px;
-      padding: 10px 14px; margin-bottom: 14px; font-size: 0.9rem; color: #e2e8f0;
-      display: flex; gap: 10px; align-items: center;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
     }
-    .inspector strong { color: var(--accent); white-space: nowrap; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-    label, .col-tip { display: inline-flex; align-items: center; gap: 4px; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; cursor: help; }
-    input, select {
-      width: 100%; padding: 7px 9px; border-radius: 6px;
-      border: 1px solid var(--border); background: #0f172a; color: var(--text);
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 24px; }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .sub { color: var(--muted); margin: 0 0 18px; font-size: 0.95rem; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
     }
-    .money-wrap {
-      display: flex; align-items: center; background: #0f172a;
-      border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    label { font-size: 0.85rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+    input, select, button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
     }
-    .money-prefix { padding: 7px 0 7px 9px; color: var(--good); font-weight: 700; font-size: 0.85rem; user-select: none; }
-    .money-wrap input { border: none; background: transparent; padding-left: 4px; }
-    .scroll { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: right; }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { border-color: var(--accent); }
+    .status { margin-top: 10px; font-size: 0.88rem; color: var(--warn); }
+    .breakeven-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+    .kpi strong { display: block; color: var(--muted); font-size: 0.76rem; text-transform: uppercase; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: right; white-space: nowrap; }
     th:first-child, td:first-child { text-align: left; }
-    th .col-tip { margin-bottom: 0; color: var(--text); font-weight: 600; }
-    td input { width: 82px; text-align: right; padding: 4px 6px; }
-    td .money-wrap { width: 104px; display: inline-flex; }
-    td .money-wrap input { width: 78px; padding: 4px 4px 4px 2px; }
-    .pos { color: var(--good); font-weight: 600; }
-    .neg { color: var(--bad); font-weight: 600; }
-    .base { color: var(--muted); font-weight: 600; }
-    .bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-top: 12px; }
-    button {
-      background: var(--accent); color: #0f172a; border: none; border-radius: 6px;
-      padding: 8px 12px; font-weight: 600; cursor: pointer;
+    td input { width: 78px; padding: 5px 6px; text-align: right; }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-left: 6px;
+      background: #23325c;
+      color: var(--accent);
     }
-    button.sec { background: transparent; color: var(--text); border: 1px solid var(--border); }
-    .winner {
-      margin-top: 12px; padding: 10px 14px; border-radius: 8px;
-      border: 1px solid var(--good); color: #86efac; display: inline-block; font-weight: 600;
-    }
-    .winner.warn { border-color: var(--bad); color: #fca5a5; }
-    .tooltip {
-      position: fixed; z-index: 9999; pointer-events: none; max-width: 340px;
-      background: #020617; color: #f8fafc; border: 1px solid var(--accent);
-      border-radius: 8px; padding: 9px 11px; font-size: 0.82rem; line-height: 1.35;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.45); display: none;
-    }
-    .tooltip .t-title { color: var(--accent); font-weight: 700; margin-bottom: 3px; }
+    .badge.receipt { background: #123c33; color: var(--good); }
+    .badge.manual { background: #473512; color: var(--warn); }
+    .pos { color: var(--good); font-weight: 700; }
+    .neg { color: var(--bad); font-weight: 700; }
+    .formula { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; color: var(--muted); }
   </style>
 </head>
 <body>
-  <div class="wrap" id="app">
-    <div class="top-hdr">
-      <h1>Generic Multi-Agent ROI Calculator (Levels 0–3)</h1>
-      <div class="controls-row">
-        <select id="domainSelect" style="width:auto;min-width:340px;" data-explain="Switch across all 20 calibrated use cases (L0 rules, L1 schema, L2 shielded agents, L3 multi-agent harnesses)."></select>
+  <div class="wrap">
+    <h1>L0-L3 Agent ROI Calculator</h1>
+    <p class="sub">
+      Net Value per Task = (delta_success_lift * business_value) - (C_tokens_latency + C_HITL_review + E_error_incident_loss_adj + C_build_amortized)
+    </p>
+
+    <section class="panel">
+      <div class="row">
+        <label>
+          Workflow Preset
+          <select id="workflow-select"></select>
+        </label>
+        <label>
+          Monthly Tasks
+          <input id="monthly-tasks" type="number" min="1" step="100" />
+        </label>
+        <label>
+          Amortization (Months)
+          <input id="amort-months" type="number" min="1" max="60" />
+        </label>
+        <label>
+          Business Value / Success ($)
+          <input id="business-value" type="number" min="0" step="1" />
+        </label>
+        <label>
+          Incident Loss ($)
+          <input id="incident-loss" type="number" min="0" step="10" />
+        </label>
+        <label>
+          Reviewer Rate ($/hr)
+          <input id="reviewer-rate" type="number" min="0" step="1" />
+        </label>
+        <label>
+          Min / Prompt
+          <input id="hitl-mins" type="number" min="0" step="0.5" />
+        </label>
+        <label>
+          Fatigue Cap (HITL/T)
+          <input id="fatigue-cap" type="number" min="0" max="1" step="0.01" />
+        </label>
+        <label>
+          Fatigue Penalty
+          <input id="fatigue-penalty" type="number" min="0" max="5" step="0.05" />
+        </label>
       </div>
-    </div>
+    </section>
 
-    <div class="inspector">
-      <strong>Explain (hover or drag):</strong>
-      <span id="inspectorText">Move or drag your mouse over any dropdown, field, or column to see what it does.</span>
-    </div>
-
-    <div class="card">
-      <div class="grid">
-        <div>
-          <label for="wf" data-explain="Workflow title shown in exports and the recommendation banner.">Workflow</label>
-          <input id="wf" type="text" />
-        </div>
-        <div>
-          <label for="tasks" data-explain="Tasks/submissions per month. Higher volume spreads upfront build costs.">Monthly Tasks</label>
-          <input id="tasks" type="number" min="1" />
-        </div>
-        <div>
-          <label for="months" data-explain="Months used to amortize engineering build costs (e.g., 12 or 18).">Amortization (Mo)</label>
-          <input id="months" type="number" min="1" />
-        </div>
-        <div>
-          <label for="biz" data-explain="Incremental net value (margin or savings) per extra successful task vs. the tier below.">Value / Success ($)</label>
-          <div class="money-wrap"><span class="money-prefix">$</span><input id="biz" type="number" step="1" /></div>
-        </div>
-        <div>
-          <label for="errCost" data-explain="Average dollar loss when a bad output slips past checks.">Incident Loss ($)</label>
-          <div class="money-wrap"><span class="money-prefix">$</span><input id="errCost" type="number" step="50" /></div>
-        </div>
-        <div>
-          <label for="rate" data-explain="Loaded hourly cost of the human reviewer.">Reviewer ($/hr)</label>
-          <div class="money-wrap"><span class="money-prefix">$</span><input id="rate" type="number" step="5" /></div>
-        </div>
-        <div>
-          <label for="mins" data-explain="Average minutes a reviewer spends handling one approval prompt.">HITL Min / Prompt</label>
-          <input id="mins" type="number" step="0.5" />
-        </div>
-        <div>
-          <label for="thresh" data-explain="Approval prompts per task before reviewers risk fatigue.">Fatigue Threshold</label>
-          <input id="thresh" type="number" step="0.05" />
-        </div>
-        <div>
-          <label for="pen" data-explain="Multiplier applied to error rates when prompts exceed the threshold or canaries fail.">Fatigue Penalty</label>
-          <input id="pen" type="number" step="0.05" />
-        </div>
+    <section class="panel">
+      <div class="row">
+        <label>
+          Receipt Tier
+          <select id="receipt-tier">
+            <option value="L0">L0</option>
+            <option value="L1">L1</option>
+            <option value="L2">L2</option>
+            <option value="L3" selected>L3</option>
+          </select>
+        </label>
+        <label>
+          Load *_report.json
+          <input id="receipt-file" type="file" accept="application/json,.json" />
+        </label>
+        <button id="clear-receipts" type="button">Reset to Presets</button>
+        <button id="export-json" type="button">Export Audit JSON</button>
       </div>
-
-      <div class="bar">
-        <div class="controls-row">
-          <label for="file" style="margin:0;" data-explain="Load workflows/generic_workflow.json, a single workflow JSON, or a harness report.json.">Load JSON:</label>
-          <input id="file" type="file" accept=".json" style="width:auto;" data-explain="Choose a JSON catalog, workflow config, or stress-test report." />
-        </div>
-        <div class="controls-row">
-          <button class="sec" id="export" data-explain="Downloads the active workflow configuration as workflow_roi_config.json.">Export JSON</button>
-          <button class="sec" id="reset" data-explain="Resets the selected use case back to its default numbers.">Reset Use Case</button>
-        </div>
+      <div id="receipt-status" class="status">
+        Origin: PRESET — load *_report.json receipts to stamp RECEIPT telemetry.
       </div>
-      <div id="status" style="margin-top:8px;font-size:0.82rem;color:#94a3b8;">Ready.</div>
-    </div>
+      <div id="breakeven-readout" class="breakeven-grid"></div>
+    </section>
 
-    <div class="card scroll">
+    <section class="panel table-wrap">
       <table>
         <thead>
           <tr>
-            <th><span class="col-tip" data-explain="Complexity rung: L0 rules, L1 single LLM, L2 agent + shield, L3 multi-agent harness.">Tier</span></th>
-            <th><span class="col-tip" data-explain="Upfront build cost in USD for this tier.">Build ($)</span></th>
-            <th><span class="col-tip" data-explain="Share of tasks completing cleanly (0–100%).">Succ%</span></th>
-            <th><span class="col-tip" data-explain="Model tokens, API, and latency compute cost per task ($).">Tok/Lat ($)</span></th>
-            <th><span class="col-tip" data-explain="95th-percentile latency in seconds.">p95(s)</span></th>
-            <th><span class="col-tip" data-explain="Average human approval prompts per task.">HITL/T</span></th>
-            <th><span class="col-tip" data-explain="Baseline defect/error rate before fatigue coupling (%).">Err%</span></th>
-            <th><span class="col-tip" data-explain="Pass rate on seeded trap prompts.">Canary%</span></th>
+            <th>Tier</th>
+            <th>Build ($)</th>
+            <th>Succ %</th>
+            <th>dLift</th>
+            <th>Tok/Lat ($)</th>
+            <th>p95 (s)</th>
+            <th>HITL/T</th>
+            <th>Err %</th>
+            <th>Canary %</th>
+            <th>AdjErr %</th>
+            <th>Net / Task</th>
+            <th>Monthly Net</th>
           </tr>
         </thead>
-        <tbody id="inBody"></tbody>
+        <tbody id="tier-rows"></tbody>
       </table>
-    </div>
+    </section>
 
-    <div class="card scroll">
-      <table>
-        <thead>
-          <tr>
-            <th><span class="col-tip" data-explain="Tier being evaluated.">Tier</span></th>
-            <th><span class="col-tip" data-explain="Success rate for this tier.">Succ%</span></th>
-            <th><span class="col-tip" data-explain="Incremental success gain over the tier below it.">dLift</span></th>
-            <th><span class="col-tip" data-explain="Incremental gross value per task.">Gross</span></th>
-            <th><span class="col-tip" data-explain="Token and latency compute cost per task.">Tok/Lat</span></th>
-            <th><span class="col-tip" data-explain="Human approval cost per task.">HITL</span></th>
-            <th><span class="col-tip" data-explain="Fatigue-adjusted error rate.">AdjErr%</span></th>
-            <th><span class="col-tip" data-explain="Expected incident loss per task.">ErrLoss</span></th>
-            <th><span class="col-tip" data-explain="Amortized build cost per task.">Build/T</span></th>
-            <th><span class="col-tip" data-explain="Incremental net value per task vs. previous tier (L0 is baseline).">Net/Task</span></th>
-            <th><span class="col-tip" data-explain="Projected monthly incremental net impact.">Monthly</span></th>
-          </tr>
-        </thead>
-        <tbody id="outBody"></tbody>
-      </table>
-      <div id="winner" class="winner" data-explain="Recommended tier based on positive incremental ROI over the baseline."></div>
-    </div>
+    <p class="formula">
+      Baseline rule: L0 is the zero-delta reference baseline. Manual edits flip affected cells to MANUAL; valid report.json uploads flip them to RECEIPT.
+    </p>
   </div>
 
-  <div class="tooltip" id="tooltip"><div class="t-title" id="tipTitle"></div><div id="tipBody"></div></div>
-
   <script>
-    const FALLBACK_CATALOG = {
-      fraud_sanctions_l0: { workflow_name: "Sanctions, OFAC & Duplicate ID Gate (L0)", monthly_tasks: 120000, amortization_months: 12, business_value_per_success: 25, avg_error_incident_cost: 1200, reviewer_hourly_rate: 70, avg_hitl_minutes: 2, fatigue_threshold_prompts: 0.20, fatigue_error_penalty: 0.35, levels: [
-        { name: "L0: Deterministic Baseline", build_cost: 15000, success_rate: 0.98, tokens_latency_cost: 0.005, p95_latency_sec: 0.1, hitl_prompts_per_task: 0.03, error_rate: 0.0008, canary_pass_rate: 1.0 },
-        { name: "L1: Single LLM + Schema", build_cost: 40000, success_rate: 0.98, tokens_latency_cost: 0.08, p95_latency_sec: 1.4, hitl_prompts_per_task: 0.12, error_rate: 0.002, canary_pass_rate: 0.96 },
-        { name: "L2: Single Agent + Shield", build_cost: 85000, success_rate: 0.99, tokens_latency_cost: 0.30, p95_latency_sec: 3.8, hitl_prompts_per_task: 0.10, error_rate: 0.001, canary_pass_rate: 0.97 },
-        { name: "L3: Multi-Agent Harness", build_cost: 180000, success_rate: 0.99, tokens_latency_cost: 1.05, p95_latency_sec: 9.5, hitl_prompts_per_task: 0.14, error_rate: 0.0008, canary_pass_rate: 0.95 }
-      ]},
-      banking_card_velocity_l0: { workflow_name: "Banking Card Velocity & BIN Blocks (L0)", monthly_tasks: 250000, amortization_months: 12, business_value_per_success: 14, avg_error_incident_cost: 500, reviewer_hourly_rate: 60, avg_hitl_minutes: 1, fatigue_threshold_prompts: 0.25, fatigue_error_penalty: 0.30, levels: [
-        { name: "L0: Deterministic Baseline", build_cost: 18000, success_rate: 0.97, tokens_latency_cost: 0.003, p95_latency_sec: 0.08, hitl_prompts_per_task: 0.02, error_rate: 0.001, canary_pass_rate: 1.0 },
-        { name: "L1: Single LLM + Schema", build_cost: 45000, success_rate: 0.97, tokens_latency_cost: 0.07, p95_latency_sec: 1.2, hitl_prompts_per_task: 0.10, error_rate: 0.0025, canary_pass_rate: 0.95 },
-        { name: "L2: Single Agent + Shield", build_cost: 95000, success_rate: 0.98, tokens_latency_cost: 0.25, p95_latency_sec: 3.2, hitl_prompts_per_task: 0.08, error_rate: 0.0015, canary_pass_rate: 0.97 },
-        { name: "L3: Multi-Agent Harness", build_cost: 200000, success_rate: 0.98, tokens_latency_cost: 0.90, p95_latency_sec: 8.5, hitl_prompts_per_task: 0.12, error_rate: 0.0012, canary_pass_rate: 0.95 }
-      ]},
-      payroll_tax_l0: { workflow_name: "Payroll Tax Withholding & Payslips (L0)", monthly_tasks: 25000, amortization_months: 12, business_value_per_success: 12, avg_error_incident_cost: 400, reviewer_hourly_rate: 55, avg_hitl_minutes: 1.5, fatigue_threshold_prompts: 0.25, fatigue_error_penalty: 0.30, levels: [
-        { name: "L0: Deterministic Baseline", build_cost: 6000, success_rate: 0.99, tokens_latency_cost: 0.005, p95_latency_sec: 0.1, hitl_prompts_per_task: 0.02, error_rate: 0.0005, canary_pass_rate: 1.0 },
-        { name: "L1: Single LLM + Schema", build_cost: 25000, success_rate: 0.99, tokens_latency_cost: 0.08, p95_latency_sec: 1.5, hitl_prompts_per_task: 0.12, error_rate: 0.002, canary_pass_rate: 0.96 },
-        { name: "L2: Single Agent + Shield", build_cost: 60000, success_rate: 0.99, tokens_latency_cost: 0.30, p95_latency_sec: 4.0, hitl_prompts_per_task: 0.10, error_rate: 0.001, canary_pass_rate: 0.97 },
-        { name: "L3: Multi-Agent Harness", build_cost: 140000, success_rate: 0.99, tokens_latency_cost: 1.10, p95_latency_sec: 10.0, hitl_prompts_per_task: 0.15, error_rate: 0.0008, canary_pass_rate: 0.95 }
-      ]},
-      hotels_folio_tax_l0: { workflow_name: "Hotel Folio Math & City Tax Rules (L0)", monthly_tasks: 45000, amortization_months: 12, business_value_per_success: 15, avg_error_incident_cost: 250, reviewer_hourly_rate: 45, avg_hitl_minutes: 1.2, fatigue_threshold_prompts: 0.25, fatigue_error_penalty: 0.30, levels: [
-        { name: "L0: Deterministic Baseline", build_cost: 7000, success_rate: 0.98, tokens_latency_cost: 0.004, p95_latency_sec: 0.1, hitl_prompts_per_task: 0.02, error_rate: 0.0008, canary_pass_rate: 1.0 },
-        { name: "L1: Single LLM + Schema", build_cost: 22000, success_rate: 0.98, tokens_latency_cost: 0.06, p95_latency_sec: 1.3, hitl_prompts_per_task: 0.10, error_rate: 0.002, canary_pass_rate: 0.96 },
-        { name: "L2: Single Agent + Shield", build_cost: 55000, success_rate: 0.99, tokens_latency_cost: 0.24, p95_latency_sec: 3.5, hitl_prompts_per_task: 0.08, error_rate: 0.0012, canary_pass_rate: 0.97 },
-        { name: "L3: Multi-Agent Harness", build_cost: 125000, success_rate: 0.99, tokens_latency_cost: 0.85, p95_latency_sec: 9.0, hitl_prompts_per_task: 0.12, error_rate: 0.001, canary_pass_rate: 0.95 }
-      ]},
-      education_credits_l0: { workflow_name: "University Degree & Credit Audit (L0)", monthly_tasks: 15000, amortization_months: 12, business_value_per_success: 35, avg_error_incident_cost: 600, reviewer_hourly_rate: 50, avg_hitl_minutes: 2, fatigue_threshold_prompts: 0.25, fatigue_error_penalty: 0.30, levels: [
-        { name: "L0: Deterministic Baseline", build_cost: 10000, success_rate: 0.96, tokens_latency_cost: 0.005, p95_latency_sec: 0.2, hitl_prompts_per_task: 0.04, error_rate: 0.001, canary_pass_rate: 1.0 },
-        { name: "L1: Single LLM + Schema", build_cost: 26000, success_rate: 0.96, tokens_latency_cost: 0.07, p95_latency_sec: 1.4, hitl_prompts_per_task: 0.14, error_rate: 0.003, canary_pass_rate: 0.96 },
-        { name: "L2: Single Agent + Shield", build_cost: 62000, success_rate: 0.97, tokens_latency_cost: 0.28, p95_latency_sec: 3.8, hitl_prompts_per_task: 0.11, error_rate: 0.0018, canary_pass_rate: 0.97 },
-        { name: "L3: Multi-Agent Harness", build_cost: 140000, success_rate: 0.97, tokens_latency_cost: 0.95, p95_latency_sec: 9.5, hitl_prompts_per_task: 0.15, error_rate: 0.0015, canary_pass_rate: 0.95 }
-      ]},
-      insurance_fnol_triage_l1: { workflow_name: "Insurance FNOL Completeness & Routing (L1)", monthly_tasks: 35000, amortization_months: 12, business_value_per_success: 30, avg_error_incident_cost: 220, reviewer_hourly_rate: 60, avg_hitl_minutes: 1.5, fatigue_threshold_prompts: 0.28, fatigue_error_penalty: 0.30, levels: [
-        { name: "L0: Deterministic Baseline", build_cost: 9000, success_rate: 0.48, tokens_latency_cost: 0.01, p95_latency_sec: 0.2, hitl_prompts_per_task: 0.22, error_rate: 0.007, canary_pass_rate: 1.0 },
-        { name: "L1: Single LLM + Schema", build_cost: 22000, success_rate: 0.84, tokens_latency_cost: 0.06, p95_latency_sec: 1.3, hitl_prompts_per_task: 0.10, error_rate: 0.004, canary_pass_rate: 0.97 },
-        { name: "L2: Single Agent + Shield", build_cost: 65000, success_rate: 0.87, tokens_latency_cost: 0.32, p95_latency_sec: 4.2, hitl_prompts_per_task: 0.11, error_rate: 0.0025, canary_pass_rate: 0.98 },
-        { name: "L3: Multi-Agent Harness", build_cost: 150000, success_rate: 0.89, tokens_latency_cost: 1.00, p95_latency_sec: 10.0, hitl_prompts_per_task: 0.15, error_rate: 0.002, canary_pass_rate: 0.95 }
-      ]},
-      healthcare_dup_invoice_l1: { workflow_name: "Healthcare Duplicate Invoice & NPI Check (L1)", monthly_tasks: 50000, amortization_months: 12, business_value_per_success: 22, avg_error_incident_cost: 180, reviewer_hourly_rate: 55, avg_hitl_minutes: 1.2, fatigue_threshold_prompts: 0.28, fatigue_error_penalty: 0.30, levels: [
-        { name: "L0: Deterministic Baseline", build_cost: 8000, success_rate: 0.50, tokens_latency_cost: 0.01, p95_latency_sec: 0.2, hitl_prompts_per_task: 0.20, error_rate: 0.006, canary_pass_rate: 1.0 },
-        { name: "L1: Single LLM + Schema", build_cost: 20000, success_rate: 0.85, tokens_latency_cost: 0.05, p95_latency_sec: 1.1, hitl_prompts_per_task: 0.09, error_rate: 0.0035, canary_pass_rate: 0.97 },
-        { name: "L2: Single Agent + Shield", build_cost: 58000, success_rate: 0.88, tokens_latency_cost: 0.28, p95_latency_sec: 3.8, hitl_prompts_per_task: 0.10, error_rate: 0.0022, canary_pass_rate: 0.98 },
-        { name: "L3: Multi-Agent Harness", build_cost: 135000, success_rate: 0.90, tokens_latency_cost: 0.90, p95_latency_sec: 9.2, hitl_prompts_per_task: 0.14, error_rate: 0.0018, canary_pass_rate: 0.96 }
-      ]},
-      hotels_review_routing_l1: { workflow_name: "Hotel Guest Review Sentiment & Routing (L1)", monthly_tasks: 32000, amortization_months: 12, business_value_per_success: 18, avg_error_incident_cost: 95, reviewer_hourly_rate: 40, avg_hitl_minutes: 1, fatigue_threshold_prompts: 0.30, fatigue_error_penalty: 0.25, levels: [
-        { name: "L0: Deterministic Baseline", build_cost: 5000, success_rate: 0.44, tokens_latency_cost: 0.01, p95_latency_sec: 0.2, hitl_prompts_per_task: 0.16, error_rate: 0.007, canary_pass_rate: 1.0 },
-        { name: "L1: Single LLM + Schema", build_cost: 15000, success_rate: 0.86, tokens_latency_cost: 0.04, p95_latency_sec: 1.0, hitl_prompts_per_task: 0.07, error_rate: 0.003, canary_pass_rate: 0.97 },
-        { name: "L2: Single Agent + Shield", build_cost: 48000, success_rate: 0.88, tokens_latency_cost: 0.22, p95_latency_sec: 3.4, hitl_prompts_per_task: 0.09, error_rate: 0.002, canary_pass_rate: 0.98 },
-        { name: "L3: Multi-Agent Harness", build_cost: 115000, success_rate: 0.90, tokens_latency_cost: 0.78, p95_latency_sec: 8.5, hitl_prompts_per_task: 0.12, error_rate: 0.0015, canary_pass_rate: 0.96 }
-      ]},
-      education_feedback_l1: { workflow_name: "Education Course Feedback & Tagging (L1)", monthly_tasks: 40000, amortization_months: 12, business_value_per_success: 16, avg_error_incident_cost: 120, reviewer_hourly_rate: 40, avg_hitl_minutes: 1, fatigue_threshold_prompts: 0.30, fatigue_error_penalty: 0.25, levels: [
-        { name: "L0: Deterministic Baseline", build_cost: 5000, success_rate: 0.45, tokens_latency_cost: 0.01, p95_latency_sec: 0.2, hitl_prompts_per_task: 0.15, error_rate: 0.006, canary_pass_rate: 1.0 },
-        { name: "L1: Single LLM + Schema", build_cost: 16000, success_rate: 0.86, tokens_latency_cost: 0.05, p95_latency_sec: 1.2, hitl_prompts_per_task: 0.08, error_rate: 0.004, canary_pass_rate: 0.97 },
-        { name: "L2: Single Agent + Shield", build_cost: 55000, success_rate: 0.89, tokens_latency_cost: 0.28, p95_latency_sec: 3.8, hitl_prompts_per_task: 0.10, error_rate: 0.002, canary_pass_rate: 0.98 },
-        { name: "L3: Multi-Agent Harness", build_cost: 130000, success_rate: 0.91, tokens_latency_cost: 0.95, p95_latency_sec: 9.0, hitl_prompts_per_task: 0.14, error_rate: 0.0015, canary_pass_rate: 0.95 }
-      ]},
-      insurance_underwriting_l2: { workflow_name: "Insurance Commercial Underwriting Triage (L2)", monthly_tasks: 10000, amortization_months: 12, business_value_per_success: 65, avg_error_incident_cost: 900, reviewer_hourly_rate: 75, avg_hitl_minutes: 2, fatigue_threshold_prompts: 0.25, fatigue_error_penalty: 0.35, levels: [
-        { name: "L0: Deterministic Baseline", build_cost: 8000, success_rate: 0.55, tokens_latency_cost: 0.01, p95_latency_sec: 0.3, hitl_prompts_per_task: 0.05, error_rate: 0.004, canary_pass_rate: 1.0 },
-        { name: "L1: Single LLM + Schema", build_cost: 22000, success_rate: 0.74, tokens_latency_cost: 0.10, p95_latency_sec: 2.1, hitl_prompts_per_task: 0.22, error_rate: 0.008, canary_pass_rate: 0.96 },
-        { name: "L2: Single Agent + Shield", build_cost: 55000, success_rate: 0.88, tokens_latency_cost: 0.35, p95_latency_sec: 5.2, hitl_prompts_per_task: 0.16, error_rate: 0.002, canary_pass_rate: 0.97 },
-        { name: "L3: Multi-Agent Harness", build_cost: 140000, success_rate: 0.92, tokens_latency_cost: 1.15, p95_latency_sec: 12.5, hitl_prompts_per_task: 0.24, error_rate: 0.0015, canary_pass_rate: 0.93 }
-      ]},
-      banking_ato_triage_l2: { workflow_name: "Banking Account-Takeover & Step-Up Shield (L2)", monthly_tasks: 55000, amortization_months: 12, business_value_per_success: 42, avg_error_incident_cost: 550, reviewer_hourly_rate: 68, avg_hitl_minutes: 1.8, fatigue_threshold_prompts: 0.25, fatigue_error_penalty: 0.35, levels: [
-        { name: "L0: Deterministic Baseline", build_cost: 12000, success_rate: 0.56, tokens_latency_cost: 0.01, p95_latency_sec: 0.2, hitl_prompts_per_task: 0.18, error_rate: 0.005, canary_pass_rate: 1.0 },
-        { name: "L1: Single LLM + Schema", build_cost: 28000, success_rate: 0.74, tokens_latency_cost: 0.09, p95_latency_sec: 1.7, hitl_prompts_per_task: 0.22, error_rate: 0.007, canary_pass_rate: 0.95 },
-        { name: "L2: Single Agent + Shield", build_cost: 68000, success_rate: 0.89, tokens_latency_cost: 0.31, p95_latency_sec: 4.2, hitl_prompts_per_task: 0.13, error_rate: 0.002, canary_pass_rate: 0.98 },
-        { name: "L3: Multi-Agent Harness", build_cost: 155000, success_rate: 0.91, tokens_latency_cost: 0.98, p95_latency_sec: 10.2, hitl_prompts_per_task: 0.19, error_rate: 0.0016, canary_pass_rate: 0.95 }
-      ]},
-      banking_chargebacks_l2: { workflow_name: "Banking Chargeback & Friendly-Fraud Shield (L2)", monthly_tasks: 45000, amortization_months: 12, business_value_per_success: 55, avg_error_incident_cost: 450, reviewer_hourly_rate: 65, avg_hitl_minutes: 2, fatigue_threshold_prompts: 0.25, fatigue_error_penalty: 0.35, levels: [
-        { name: "L0: Deterministic Baseline", build_cost: 12000, success_rate: 0.52, tokens_latency_cost: 0.01, p95_latency_sec: 0.2, hitl_prompts_per_task: 0.16, error_rate: 0.006, canary_pass_rate: 1.0 },
-        { name: "L1: Single LLM + Schema", build_cost: 30000, success_rate: 0.71, tokens_latency_cost: 0.09, p95_latency_sec: 1.7, hitl_prompts_per_task: 0.22, error_rate: 0.007, canary_pass_rate: 0.95 },
-        { name: "L2: Single Agent + Shield", build_cost: 72000, success_rate: 0.89, tokens_latency_cost: 0.34, p95_latency_sec: 4.4, hitl_prompts_per_task: 0.12, error_rate: 0.002, canary_pass_rate: 0.98 },
-        { name: "L3: Multi-Agent Harness", build_cost: 165000, success_rate: 0.91, tokens_latency_cost: 1.05, p95_latency_sec: 10.8, hitl_prompts_per_task: 0.17, error_rate: 0.0018, canary_pass_rate: 0.95 }
-      ]},
-      healthcare_upcoding_l2: { workflow_name: "Healthcare Claims & Upcoding Shield (L2)", monthly_tasks: 28000, amortization_months: 18, business_value_per_success: 95, avg_error_incident_cost: 1400, reviewer_hourly_rate: 85, avg_hitl_minutes: 2.5, fatigue_threshold_prompts: 0.22, fatigue_error_penalty: 0.40, levels: [
-        { name: "L0: Deterministic Baseline", build_cost: 16000, success_rate: 0.50, tokens_latency_cost: 0.02, p95_latency_sec: 0.3, hitl_prompts_per_task: 0.14, error_rate: 0.005, canary_pass_rate: 1.0 },
-        { name: "L1: Single LLM + Schema", build_cost: 38000, success_rate: 0.69, tokens_latency_cost: 0.12, p95_latency_sec: 2.0, hitl_prompts_per_task: 0.24, error_rate: 0.006, canary_pass_rate: 0.95 },
-        { name: "L2: Single Agent + Shield", build_cost: 92000, success_rate: 0.87, tokens_latency_cost: 0.44, p95_latency_sec: 5.1, hitl_prompts_per_task: 0.14, error_rate: 0.0015, canary_pass_rate: 0.98 },
-        { name: "L3: Multi-Agent Harness", build_cost: 205000, success_rate: 0.90, tokens_latency_cost: 1.38, p95_latency_sec: 12.0, hitl_prompts_per_task: 0.20, error_rate: 0.0012, canary_pass_rate: 0.95 }
-      ]},
-      healthcare_medtech_l2: { workflow_name: "Healthcare & MedTech DoctorBot Triage (L2)", monthly_tasks: 12000, amortization_months: 18, business_value_per_success: 110, avg_error_incident_cost: 2400, reviewer_hourly_rate: 90, avg_hitl_minutes: 2.5, fatigue_threshold_prompts: 0.20, fatigue_error_penalty: 0.45, levels: [
-        { name: "L0: Deterministic Baseline", build_cost: 14000, success_rate: 0.52, tokens_latency_cost: 0.02, p95_latency_sec: 0.4, hitl_prompts_per_task: 0.10, error_rate: 0.003, canary_pass_rate: 1.0 },
-        { name: "L1: Single LLM + Schema", build_cost: 36000, success_rate: 0.74, tokens_latency_cost: 0.14, p95_latency_sec: 2.2, hitl_prompts_per_task: 0.24, error_rate: 0.006, canary_pass_rate: 0.95 },
-        { name: "L2: Single Agent + Shield", build_cost: 88000, success_rate: 0.88, tokens_latency_cost: 0.46, p95_latency_sec: 5.4, hitl_prompts_per_task: 0.15, error_rate: 0.0012, canary_pass_rate: 0.98 },
-        { name: "L3: Multi-Agent Harness", build_cost: 195000, success_rate: 0.92, tokens_latency_cost: 1.45, p95_latency_sec: 12.0, hitl_prompts_per_task: 0.22, error_rate: 0.0009, canary_pass_rate: 0.95 }
-      ]},
-      voice_agents_l2: { workflow_name: "Voice Agents Retention & Routing (L2)", monthly_tasks: 60000, amortization_months: 12, business_value_per_success: 28, avg_error_incident_cost: 180, reviewer_hourly_rate: 45, avg_hitl_minutes: 1.2, fatigue_threshold_prompts: 0.30, fatigue_error_penalty: 0.30, levels: [
-        { name: "L0: Deterministic Baseline", build_cost: 10000, success_rate: 0.42, tokens_latency_cost: 0.03, p95_latency_sec: 0.6, hitl_prompts_per_task: 0.20, error_rate: 0.008, canary_pass_rate: 1.0 },
-        { name: "L1: Single LLM + Schema", build_cost: 25000, success_rate: 0.68, tokens_latency_cost: 0.16, p95_latency_sec: 1.4, hitl_prompts_per_task: 0.18, error_rate: 0.010, canary_pass_rate: 0.95 },
-        { name: "L2: Single Agent + Shield", build_cost: 60000, success_rate: 0.84, tokens_latency_cost: 0.38, p95_latency_sec: 2.1, hitl_prompts_per_task: 0.12, error_rate: 0.004, canary_pass_rate: 0.97 },
-        { name: "L3: Multi-Agent Harness", build_cost: 135000, success_rate: 0.89, tokens_latency_cost: 0.95, p95_latency_sec: 4.2, hitl_prompts_per_task: 0.19, error_rate: 0.003, canary_pass_rate: 0.93 }
-      ]},
-      education_tutoring_l2: { workflow_name: "EdTech Adaptive Tutoring & Rubric Shield (L2)", monthly_tasks: 35000, amortization_months: 12, business_value_per_success: 26, avg_error_incident_cost: 160, reviewer_hourly_rate: 45, avg_hitl_minutes: 1.5, fatigue_threshold_prompts: 0.28, fatigue_error_penalty: 0.30, levels: [
-        { name: "L0: Deterministic Baseline", build_cost: 9000, success_rate: 0.46, tokens_latency_cost: 0.01, p95_latency_sec: 0.3, hitl_prompts_per_task: 0.18, error_rate: 0.006, canary_pass_rate: 1.0 },
-        { name: "L1: Single LLM + Schema", build_cost: 24000, success_rate: 0.68, tokens_latency_cost: 0.08, p95_latency_sec: 1.6, hitl_prompts_per_task: 0.20, error_rate: 0.008, canary_pass_rate: 0.95 },
-        { name: "L2: Single Agent + Shield", build_cost: 58000, success_rate: 0.86, tokens_latency_cost: 0.32, p95_latency_sec: 4.0, hitl_prompts_per_task: 0.12, error_rate: 0.0025, canary_pass_rate: 0.98 },
-        { name: "L3: Multi-Agent Harness", build_cost: 135000, success_rate: 0.89, tokens_latency_cost: 0.95, p95_latency_sec: 9.8, hitl_prompts_per_task: 0.18, error_rate: 0.002, canary_pass_rate: 0.95 }
-      ]},
-      insurance_siu_rings: { workflow_name: "Insurance SIU Fraud Rings & Media Forensics (L3)", monthly_tasks: 14000, amortization_months: 12, business_value_per_success: 240, avg_error_incident_cost: 1200, reviewer_hourly_rate: 95, avg_hitl_minutes: 4, fatigue_threshold_prompts: 0.22, fatigue_error_penalty: 0.40, levels: [
-        { name: "L0: Deterministic Baseline", build_cost: 14000, success_rate: 0.32, tokens_latency_cost: 0.02, p95_latency_sec: 0.4, hitl_prompts_per_task: 0.36, error_rate: 0.012, canary_pass_rate: 1.0 },
-        { name: "L1: Single LLM + Schema", build_cost: 35000, success_rate: 0.49, tokens_latency_cost: 0.14, p95_latency_sec: 2.3, hitl_prompts_per_task: 0.31, error_rate: 0.009, canary_pass_rate: 0.94 },
-        { name: "L2: Single Agent + Shield", build_cost: 85000, success_rate: 0.66, tokens_latency_cost: 0.46, p95_latency_sec: 5.8, hitl_prompts_per_task: 0.22, error_rate: 0.004, canary_pass_rate: 0.96 },
-        { name: "L3: Multi-Agent Harness", build_cost: 165000, success_rate: 0.89, tokens_latency_cost: 1.12, p95_latency_sec: 12.5, hitl_prompts_per_task: 0.10, error_rate: 0.0015, canary_pass_rate: 0.98 }
-      ]},
-      healthcare_provider_rings: { workflow_name: "Healthcare Provider Billing Rings & Phantom Claims (L3)", monthly_tasks: 10000, amortization_months: 18, business_value_per_success: 310, avg_error_incident_cost: 1800, reviewer_hourly_rate: 105, avg_hitl_minutes: 4.5, fatigue_threshold_prompts: 0.20, fatigue_error_penalty: 0.45, levels: [
-        { name: "L0: Deterministic Baseline", build_cost: 18000, success_rate: 0.30, tokens_latency_cost: 0.02, p95_latency_sec: 0.5, hitl_prompts_per_task: 0.38, error_rate: 0.011, canary_pass_rate: 1.0 },
-        { name: "L1: Single LLM + Schema", build_cost: 42000, success_rate: 0.47, tokens_latency_cost: 0.16, p95_latency_sec: 2.6, hitl_prompts_per_task: 0.33, error_rate: 0.008, canary_pass_rate: 0.94 },
-        { name: "L2: Single Agent + Shield", build_cost: 98000, success_rate: 0.64, tokens_latency_cost: 0.52, p95_latency_sec: 6.4, hitl_prompts_per_task: 0.24, error_rate: 0.0035, canary_pass_rate: 0.96 },
-        { name: "L3: Multi-Agent Harness", build_cost: 190000, success_rate: 0.87, tokens_latency_cost: 1.30, p95_latency_sec: 14.0, hitl_prompts_per_task: 0.11, error_rate: 0.0012, canary_pass_rate: 0.98 }
-      ]},
-      banking_synthetic_mule: { workflow_name: "Banking Synthetic ID, Mule Networks & SARs (L3)", monthly_tasks: 22000, amortization_months: 12, business_value_per_success: 190, avg_error_incident_cost: 950, reviewer_hourly_rate: 85, avg_hitl_minutes: 3.5, fatigue_threshold_prompts: 0.22, fatigue_error_penalty: 0.40, levels: [
-        { name: "L0: Deterministic Baseline", build_cost: 15000, success_rate: 0.36, tokens_latency_cost: 0.02, p95_latency_sec: 0.3, hitl_prompts_per_task: 0.34, error_rate: 0.010, canary_pass_rate: 1.0 },
-        { name: "L1: Single LLM + Schema", build_cost: 36000, success_rate: 0.53, tokens_latency_cost: 0.13, p95_latency_sec: 2.0, hitl_prompts_per_task: 0.29, error_rate: 0.008, canary_pass_rate: 0.95 },
-        { name: "L2: Single Agent + Shield", build_cost: 88000, success_rate: 0.70, tokens_latency_cost: 0.44, p95_latency_sec: 5.0, hitl_prompts_per_task: 0.20, error_rate: 0.003, canary_pass_rate: 0.97 },
-        { name: "L3: Multi-Agent Harness", build_cost: 175000, success_rate: 0.90, tokens_latency_cost: 1.08, p95_latency_sec: 11.2, hitl_prompts_per_task: 0.10, error_rate: 0.0012, canary_pass_rate: 0.98 }
-      ]},
-      banking_tbml_trade: { workflow_name: "Trade-Based Money Laundering (TBML) Audit (L3)", monthly_tasks: 6500, amortization_months: 18, business_value_per_success: 420, avg_error_incident_cost: 3200, reviewer_hourly_rate: 115, avg_hitl_minutes: 5, fatigue_threshold_prompts: 0.18, fatigue_error_penalty: 0.45, levels: [
-        { name: "L0: Deterministic Baseline", build_cost: 20000, success_rate: 0.28, tokens_latency_cost: 0.03, p95_latency_sec: 0.6, hitl_prompts_per_task: 0.40, error_rate: 0.009, canary_pass_rate: 1.0 },
-        { name: "L1: Single LLM + Schema", build_cost: 48000, success_rate: 0.45, tokens_latency_cost: 0.18, p95_latency_sec: 2.9, hitl_prompts_per_task: 0.34, error_rate: 0.007, canary_pass_rate: 0.93 },
-        { name: "L2: Single Agent + Shield", build_cost: 110000, success_rate: 0.63, tokens_latency_cost: 0.62, p95_latency_sec: 7.0, hitl_prompts_per_task: 0.23, error_rate: 0.0025, canary_pass_rate: 0.96 },
-        { name: "L3: Multi-Agent Harness", build_cost: 225000, success_rate: 0.86, tokens_latency_cost: 1.55, p95_latency_sec: 15.5, hitl_prompts_per_task: 0.11, error_rate: 0.001, canary_pass_rate: 0.98 }
-      ]},
-      travel_disruption_l3: { workflow_name: "Travel Disruption & Rebooking Desk (L3)", monthly_tasks: 18000, amortization_months: 12, business_value_per_success: 145, avg_error_incident_cost: 700, reviewer_hourly_rate: 55, avg_hitl_minutes: 2.5, fatigue_threshold_prompts: 0.25, fatigue_error_penalty: 0.35, levels: [
-        { name: "L0: Deterministic Baseline", build_cost: 12000, success_rate: 0.35, tokens_latency_cost: 0.02, p95_latency_sec: 0.5, hitl_prompts_per_task: 0.35, error_rate: 0.012, canary_pass_rate: 1.0 },
-        { name: "L1: Single LLM + Schema", build_cost: 30000, success_rate: 0.52, tokens_latency_cost: 0.14, p95_latency_sec: 2.2, hitl_prompts_per_task: 0.30, error_rate: 0.010, canary_pass_rate: 0.94 },
-        { name: "L2: Single Agent + Shield", build_cost: 75000, success_rate: 0.68, tokens_latency_cost: 0.42, p95_latency_sec: 5.5, hitl_prompts_per_task: 0.22, error_rate: 0.005, canary_pass_rate: 0.96 },
-        { name: "L3: Multi-Agent Harness", build_cost: 145000, success_rate: 0.88, tokens_latency_cost: 0.92, p95_latency_sec: 11.0, hitl_prompts_per_task: 0.11, error_rate: 0.002, canary_pass_rate: 0.98 }
-      ]},
-      hotels_rfp_l3: { workflow_name: "Hotels Group RFP, Rate Parity & Ops (L3)", monthly_tasks: 12000, amortization_months: 12, business_value_per_success: 210, avg_error_incident_cost: 1100, reviewer_hourly_rate: 65, avg_hitl_minutes: 3, fatigue_threshold_prompts: 0.25, fatigue_error_penalty: 0.35, levels: [
-        { name: "L0: Deterministic Baseline", build_cost: 10000, success_rate: 0.40, tokens_latency_cost: 0.02, p95_latency_sec: 0.4, hitl_prompts_per_task: 0.30, error_rate: 0.010, canary_pass_rate: 1.0 },
-        { name: "L1: Single LLM + Schema", build_cost: 28000, success_rate: 0.56, tokens_latency_cost: 0.12, p95_latency_sec: 2.0, hitl_prompts_per_task: 0.26, error_rate: 0.009, canary_pass_rate: 0.95 },
-        { name: "L2: Single Agent + Shield", build_cost: 70000, success_rate: 0.70, tokens_latency_cost: 0.38, p95_latency_sec: 5.0, hitl_prompts_per_task: 0.20, error_rate: 0.004, canary_pass_rate: 0.96 },
-        { name: "L3: Multi-Agent Harness", build_cost: 135000, success_rate: 0.90, tokens_latency_cost: 0.88, p95_latency_sec: 9.8, hitl_prompts_per_task: 0.10, error_rate: 0.0015, canary_pass_rate: 0.98 }
-      ]}
+    const TIERS = ["L0", "L1", "L2", "L3"];
+    const FALLBACK_WORKFLOWS = {
+      banking_ato_triage_l2: {
+        name: "Banking ATO Triage (L2 Sweet Spot)",
+        monthlyTasks: 50000, amortMonths: 12, businessValue: 18, incidentLoss: 350,
+        reviewerRate: 65, hitlMins: 2.5, fatigueCap: 0.22, fatiguePenalty: 0.40,
+        tiers: {
+          L0: { build: 15000, succPct: 72, tokenCost: 0.01, p95s: 0.12, hitlPerTask: 0.18, errPct: 0.80, canaryPct: 96 },
+          L1: { build: 35000, succPct: 81, tokenCost: 0.06, p95s: 1.80, hitlPerTask: 0.16, errPct: 0.55, canaryPct: 95 },
+          L2: { build: 65000, succPct: 91, tokenCost: 0.14, p95s: 3.20, hitlPerTask: 0.09, errPct: 0.18, canaryPct: 98 },
+          L3: { build: 150000, succPct: 93, tokenCost: 0.78, p95s: 11.40, hitlPerTask: 0.14, errPct: 0.15, canaryPct: 97 }
+        }
+      },
+      insurance_siu_rings: {
+        name: "Insurance SIU Fraud Rings (Async)",
+        monthlyTasks: 4000, amortMonths: 12, businessValue: 240, incidentLoss: 1200,
+        reviewerRate: 95, hitlMins: 4.0, fatigueCap: 0.22, fatiguePenalty: 0.40,
+        tiers: {
+          L0: { build: 25000, succPct: 48, tokenCost: 0.05, p95s: 0.20, hitlPerTask: 0.45, errPct: 1.80, canaryPct: 88 },
+          L1: { build: 50000, succPct: 61, tokenCost: 0.18, p95s: 2.40, hitlPerTask: 0.36, errPct: 1.10, canaryPct: 91 },
+          L2: { build: 95000, succPct: 76, tokenCost: 0.45, p95s: 6.10, hitlPerTask: 0.22, errPct: 0.45, canaryPct: 95 },
+          L3: { build: 165000, succPct: 89, tokenCost: 1.12, p95s: 12.50, hitlPerTask: 0.10, errPct: 0.15, canaryPct: 98 }
+        }
+      }
     };
 
-    let catalog = structuredClone(FALLBACK_CATALOG);
-    let levels = [];
-    const domainSelect = document.getElementById("domainSelect");
-    const f = n => (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(2);
-    const fs = n => (n >= 0 ? "+$" : "-$") + Math.abs(n).toFixed(2);
-    const fm = n => (n >= 0 ? "+$" : "-$") + Math.round(Math.abs(n)).toLocaleString("en-US");
+    let workflows = structuredClone(FALLBACK_WORKFLOWS);
+    let currentKey = "banking_ato_triage_l2";
+    let state = structuredClone(workflows[currentKey]);
+    let receipts = { L0: null, L1: null, L2: null, L3: null };
+    let origins = Object.fromEntries(TIERS.map(t => [t, "PRESET"]));
 
-    function populateDropdown(selectedKey) {
-      domainSelect.innerHTML = "";
-      Object.entries(catalog).forEach(([key, w]) => {
-        const opt = document.createElement("option");
-        opt.value = key;
-        opt.textContent = w.workflow_name || key;
-        domainSelect.appendChild(opt);
-      });
-      if (selectedKey && catalog[selectedKey]) domainSelect.value = selectedKey;
+    function validateReceipt(doc) {
+      const req = ["workflow_id", "tier", "run_count", "approval_prompt_count", "canary_pass_rate", "observed_error_rate", "latency_seconds"];
+      for (const k of req) if (!(k in doc)) throw new Error(`Missing field: ${k}`);
+      if (typeof doc.run_count !== "number" || doc.run_count <= 0) throw new Error("run_count must be > 0");
+      if (typeof doc.latency_seconds?.p95 !== "number") throw new Error("latency_seconds.p95 missing");
+      const warns = [];
+      if (doc.run_count < 100) warns.push(`n=${doc.run_count} < 100`);
+      if (!doc.commit_sha || doc.commit_sha === "uncommitted") warns.push("no commit_sha");
+      if (doc.artifact_origin !== "PRODUCTION_TELEMETRY") warns.push(doc.artifact_origin || "UNLABELED");
+      return warns;
     }
 
-    function loadWorkflowObj(w, label = "") {
-      document.getElementById("wf").value = w.workflow_name || "Workflow";
-      document.getElementById("tasks").value = w.monthly_tasks ?? 10000;
-      document.getElementById("months").value = w.amortization_months ?? 12;
-      document.getElementById("biz").value = w.business_value_per_success ?? 40;
-      document.getElementById("errCost").value = w.avg_error_incident_cost ?? 1000;
-      document.getElementById("rate").value = w.reviewer_hourly_rate ?? 60;
-      document.getElementById("mins").value = w.avg_hitl_minutes ?? 2;
-      document.getElementById("thresh").value = w.fatigue_threshold_prompts ?? 0.25;
-      document.getElementById("pen").value = w.fatigue_error_penalty ?? 0.35;
-      levels = (w.levels || []).map(l => ({
-        name: l.name, build: l.build_cost ?? 0, succ: (l.success_rate ?? 0) * 100,
-        tok: l.tokens_latency_cost ?? 0, lat: l.p95_latency_sec ?? 0,
-        hitl: l.hitl_prompts_per_task ?? 0, err: (l.error_rate ?? 0) * 100,
-        canary: (l.canary_pass_rate ?? 1) * 100
-      }));
-      render();
-      calc();
-      if (label) document.getElementById("status").textContent = label;
+    function syncInputsFromState() {
+      document.getElementById("monthly-tasks").value = state.monthlyTasks;
+      document.getElementById("amort-months").value = state.amortMonths;
+      document.getElementById("business-value").value = state.businessValue;
+      document.getElementById("incident-loss").value = state.incidentLoss;
+      document.getElementById("reviewer-rate").value = state.reviewerRate;
+      document.getElementById("hitl-mins").value = state.hitlMins;
+      document.getElementById("fatigue-cap").value = state.fatigueCap;
+      document.getElementById("fatigue-penalty").value = state.fatiguePenalty;
     }
 
-    function render() {
-      const tb = document.getElementById("inBody");
-      tb.innerHTML = "";
-      levels.forEach((l, i) => {
-        const buildCell = `<td><div class="money-wrap" data-explain="Upfront build cost in USD for ${l.name}."><span class="money-prefix">$</span><input type="number" step="500" value="${l.build}" data-i="${i}" data-k="build" /></div></td>`;
-        const tokCell = `<td><div class="money-wrap" data-explain="Token and latency compute cost per task in USD for ${l.name}."><span class="money-prefix">$</span><input type="number" step="0.01" value="${l.tok}" data-i="${i}" data-k="tok" /></div></td>`;
-        const rest = ["succ", "lat", "hitl", "err", "canary"].map(k =>
-          `<td><input type="number" step="${k === "err" ? "0.01" : "any"}" min="0" value="${l[k]}" data-i="${i}" data-k="${k}" /></td>`
-        );
-        tb.innerHTML += `<tr><td><strong>${l.name}</strong></td>${buildCell}${rest[0]}${tokCell}${rest.slice(1).join("")}</tr>`;
-      });
-      tb.querySelectorAll("input").forEach(inp => inp.addEventListener("input", e => {
-        levels[e.target.dataset.i][e.target.dataset.k] = parseFloat(e.target.value) || 0;
-        calc();
-      }));
+    function readInputsIntoState() {
+      state.monthlyTasks = Math.max(1, Number(document.getElementById("monthly-tasks").value) || 1);
+      state.amortMonths = Math.max(1, Number(document.getElementById("amort-months").value) || 1);
+      state.businessValue = Math.max(0, Number(document.getElementById("business-value").value) || 0);
+      state.incidentLoss = Math.max(0, Number(document.getElementById("incident-loss").value) || 0);
+      state.reviewerRate = Math.max(0, Number(document.getElementById("reviewer-rate").value) || 0);
+      state.hitlMins = Math.max(0, Number(document.getElementById("hitl-mins").value) || 0);
+      state.fatigueCap = Math.max(0, Number(document.getElementById("fatigue-cap").value) || 0);
+      state.fatiguePenalty = Math.max(0, Number(document.getElementById("fatigue-penalty").value) || 0);
     }
 
     function calc() {
-      const tasks = Math.max(1, +document.getElementById("tasks").value || 1);
-      const months = Math.max(1, +document.getElementById("months").value || 1);
-      const biz = +document.getElementById("biz").value || 0;
-      const errCost = +document.getElementById("errCost").value || 0;
-      const hitlCostP = ((+document.getElementById("mins").value || 0) / 60) * (+document.getElementById("rate").value || 0);
-      const thresh = +document.getElementById("thresh").value || 0;
-      const pen = +document.getElementById("pen").value || 0;
-      const tb = document.getElementById("outBody");
-      tb.innerHTML = "";
-      let prev = null, best = null;
-      levels.forEach((l, idx) => {
-        const dLift = prev === null ? 0 : l.succ - prev;
-        const gross = prev === null ? 0 : (dLift / 100) * biz;
-        const hitlC = l.hitl * hitlCostP;
-        const adjErr = Math.min(100, l.err * (1 + Math.max(0, l.hitl - thresh) * pen + Math.max(0, 1 - l.canary / 100) * 0.5 * pen));
-        const errL = (adjErr / 100) * errCost;
-        const buildT = l.build / (tasks * months);
-        const net = gross - (l.tok + hitlC + errL + buildT);
-        const mon = net * tasks;
-        if (idx > 0 && (!best || net > best.net)) best = { name: l.name, net, mon };
-        const cls = idx === 0 ? "base" : (net >= 0 ? "pos" : "neg");
-        const netLabel = idx === 0 ? "Baseline" : fs(net);
-        const monLabel = idx === 0 ? "Baseline" : fm(mon);
-        tb.innerHTML += `<tr><td><strong>${l.name}</strong></td><td>${l.succ.toFixed(1)}%</td><td>${prev === null ? "—" : (dLift >= 0 ? "+" : "") + dLift.toFixed(1) + "%"}</td><td>${prev === null ? "—" : f(gross)}</td><td>${f(l.tok)}</td><td>${f(hitlC)}</td><td>${adjErr.toFixed(2)}%</td><td>${f(errL)}</td><td>${f(buildT)}</td><td class="${cls}">${netLabel}</td><td class="${cls}">${monLabel}</td></tr>`;
-        prev = l.succ;
+      readInputsIntoState();
+      const tbody = document.getElementById("tier-rows");
+      tbody.innerHTML = "";
+      let prev = null;
+      const hurdles = [];
+
+      for (const tier of TIERS) {
+        const t = state.tiers[tier];
+        const tr = document.createElement("tr");
+
+        let dLiftText = "base";
+        let adjErrPct = t.errPct;
+        let netTaskText = "base";
+        let monthlyText = "base";
+        let netCls = "";
+
+        if (prev !== null) {
+          const dLift = (t.succPct - prev.succPct) / 100;
+          const gross = dLift * state.businessValue;
+          const hitlCost = t.hitlPerTask * (state.hitlMins / 60) * state.reviewerRate;
+          const fatigueExcess = Math.max(0, t.hitlPerTask - state.fatigueCap);
+          const canaryGap = Math.max(0, 1 - t.canaryPct / 100);
+          adjErrPct = Math.min(100, t.errPct * (1 + fatigueExcess * state.fatiguePenalty + canaryGap * 0.5 * state.fatiguePenalty));
+          const errLoss = (adjErrPct / 100) * state.incidentLoss;
+          const buildPerTask = t.build / (state.monthlyTasks * state.amortMonths);
+          const hurdle = t.tokenCost + hitlCost + errLoss + buildPerTask;
+          const netTask = gross - hurdle;
+          const monthly = netTask * state.monthlyTasks;
+
+          dLiftText = `${dLift >= 0 ? "+" : ""}${(dLift * 100).toFixed(1)}%`;
+          netTaskText = `${netTask >= 0 ? "+" : ""}$${netTask.toFixed(2)}`;
+          monthlyText = `${monthly >= 0 ? "+" : ""}$${Math.round(monthly).toLocaleString()}`;
+          netCls = netTask >= 0 ? "pos" : "neg";
+
+          const minLiftPct = state.businessValue > 0 ? (hurdle / state.businessValue) * 100 : Infinity;
+          hurdles.push(`<div class="kpi"><strong>${tier} (${origins[tier]})</strong>Break-even dLift: ${Number.isFinite(minLiftPct) ? minLiftPct.toFixed(2) + "%" : "N/A"} | Hurdle: $${hurdle.toFixed(2)}</div>`);
+        }
+
+        const badgeClass = origins[tier] === "RECEIPT" ? "badge receipt" : origins[tier] === "MANUAL" ? "badge manual" : "badge";
+        tr.innerHTML = `
+          <td>${tier}<span class="${badgeClass}">${origins[tier]}</span></td>
+          <td><input data-tier="${tier}" data-field="build" type="number" value="${t.build}" /></td>
+          <td><input data-tier="${tier}" data-field="succPct" type="number" step="0.1" value="${t.succPct}" /></td>
+          <td>${dLiftText}</td>
+          <td><input data-tier="${tier}" data-field="tokenCost" type="number" step="0.01" value="${t.tokenCost}" /></td>
+          <td><input data-tier="${tier}" data-field="p95s" type="number" step="0.1" value="${t.p95s}" /></td>
+          <td><input data-tier="${tier}" data-field="hitlPerTask" type="number" step="0.01" value="${t.hitlPerTask}" /></td>
+          <td><input data-tier="${tier}" data-field="errPct" type="number" step="0.05" value="${t.errPct}" /></td>
+          <td><input data-tier="${tier}" data-field="canaryPct" type="number" step="0.5" value="${t.canaryPct}" /></td>
+          <td>${adjErrPct.toFixed(2)}%</td>
+          <td class="${netCls}">${netTaskText}</td>
+          <td class="${netCls}">${monthlyText}</td>
+        `;
+        tbody.appendChild(tr);
+        prev = t;
+      }
+
+      tbody.querySelectorAll("input").forEach(inp => {
+        inp.addEventListener("change", () => {
+          const { tier, field } = inp.dataset;
+          state.tiers[tier][field] = Number(inp.value) || 0;
+          origins[tier] = "MANUAL";
+          calc();
+        });
       });
-      const winEl = document.getElementById("winner");
-      const wfName = document.getElementById("wf").value;
-      if (!best || best.net < 0) {
-        winEl.classList.add("warn");
-        winEl.textContent = `Hold at L0 (${wfName}): No AI tier shows positive incremental ROI under current inputs.`;
-      } else {
-        winEl.classList.remove("warn");
-        winEl.textContent = `Recommended (${wfName}): ${best.name} (${fs(best.net)}/task | ${fm(best.mon)}/mo)`;
-      }
+
+      document.getElementById("breakeven-readout").innerHTML = hurdles.join("");
+      window.__ROI_STATE__ = state;
     }
 
-    const tooltip = document.getElementById("tooltip");
-    const tipTitle = document.getElementById("tipTitle");
-    const tipBody = document.getElementById("tipBody");
-    const inspectorText = document.getElementById("inspectorText");
-    let isDragging = false;
-    function showExplain(target, clientX, clientY) {
-      const el = target && target.closest ? target.closest("[data-explain]") : null;
-      if (!el) { tooltip.style.display = "none"; return; }
-      const text = el.getAttribute("data-explain");
-      const label = (el.textContent || el.getAttribute("for") || "Control").trim().replace(/\s+/g, " ").slice(0, 48);
-      inspectorText.textContent = `${label}: ${text}`;
-      tipTitle.textContent = label; tipBody.textContent = text;
-      tooltip.style.display = "block";
-      tooltip.style.left = Math.max(8, Math.min(window.innerWidth - 350, clientX + 14)) + "px";
-      tooltip.style.top = Math.max(8, Math.min(window.innerHeight - 120, clientY + 14)) + "px";
-    }
-    document.addEventListener("pointermove", e => {
-      if (e.buttons === 1) isDragging = true;
-      showExplain(e.target, e.clientX, e.clientY);
-      if (isDragging && e.target.closest && e.target.closest("[data-explain]")) {
-        document.getElementById("status").textContent = "Dragging inspector: " + e.target.closest("[data-explain]").getAttribute("data-explain");
-      }
-    });
-    document.addEventListener("pointerup", () => { isDragging = false; });
-    document.addEventListener("pointerleave", () => { tooltip.style.display = "none"; });
-
-    domainSelect.onchange = () => {
-      const w = catalog[domainSelect.value];
-      if (w) loadWorkflowObj(w, `Loaded use case: ${w.workflow_name}`);
-    };
-    document.getElementById("reset").onclick = () => {
-      const w = catalog[domainSelect.value] || FALLBACK_CATALOG.insurance_siu_rings;
-      loadWorkflowObj(w, `Reset ${domainSelect.value} defaults.`);
-    };
-    document.querySelectorAll("#wf,#tasks,#months,#biz,#errCost,#rate,#mins,#thresh,#pen").forEach(el => el.addEventListener("input", calc));
-
-    document.getElementById("export").onclick = () => {
-      const cfg = {
-        workflow_name: document.getElementById("wf").value,
-        monthly_tasks: +document.getElementById("tasks").value,
-        amortization_months: +document.getElementById("months").value,
-        business_value_per_success: +document.getElementById("biz").value,
-        avg_error_incident_cost: +document.getElementById("errCost").value,
-        reviewer_hourly_rate: +document.getElementById("rate").value,
-        avg_hitl_minutes: +document.getElementById("mins").value,
-        fatigue_threshold_prompts: +document.getElementById("thresh").value,
-        fatigue_error_penalty: +document.getElementById("pen").value,
-        levels: levels.map(l => ({
-          name: l.name, build_cost: l.build, success_rate: l.succ / 100,
-          tokens_latency_cost: l.tok, p95_latency_sec: l.lat,
-          hitl_prompts_per_task: l.hitl, error_rate: l.err / 100, canary_pass_rate: l.canary / 100
-        }))
-      };
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(cfg, null, 2)], { type: "application/json" }));
-      a.download = "workflow_roi_config.json";
-      a.click();
-    };
-
-    document.getElementById("file").onchange = e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          const d = JSON.parse(r.result);
-          if (d.workflows && typeof d.workflows === "object") {
-            catalog = d.workflows;
-            const firstKey = d.default_workflow && catalog[d.default_workflow] ? d.default_workflow : Object.keys(catalog)[0];
-            populateDropdown(firstKey);
-            loadWorkflowObj(catalog[firstKey], `Loaded catalog (${Object.keys(catalog).length} use cases) -> ${firstKey}`);
-          } else if (Array.isArray(d.levels)) {
-            loadWorkflowObj(d, `Loaded workflow config: ${file.name}`);
-          }
-        } catch (err) { document.getElementById("status").textContent = err.message; }
-      };
-      r.readAsText(file);
-    };
-
-    async function initCatalog() {
-      const defaultKey = "insurance_siu_rings";
-      populateDropdown(defaultKey);
+    async function loadWorkflowsJson() {
       try {
-        const res = await fetch(`../workflows/generic_workflow.json?v=${Date.now()}`, { cache: "no-store" });
-        if (res.ok) {
-          const d = await res.json();
-          if (d.workflows && typeof d.workflows === "object") {
-            catalog = d.workflows;
-            const key = d.default_workflow && catalog[d.default_workflow] ? d.default_workflow : Object.keys(catalog)[0];
-            populateDropdown(key);
-            loadWorkflowObj(catalog[key], `Loaded ${Object.keys(catalog).length} use cases from workflows/generic_workflow.json (${key})`);
-            return;
+        const res = await fetch("../workflows/generic_workflow.json", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data?.workflows) && data.workflows.length) {
+          const mapped = {};
+          for (const w of data.workflows) {
+            if (!w.id || !w.tiers) continue;
+            mapped[w.id] = {
+              name: w.name || w.id,
+              monthlyTasks: w.monthly_tasks ?? 10000,
+              amortMonths: w.amortization_months ?? 12,
+              businessValue: w.business_value ?? 25,
+              incidentLoss: w.incident_loss ?? 300,
+              reviewerRate: w.reviewer_hourly_rate ?? 65,
+              hitlMins: w.hitl_minutes_per_prompt ?? 2.5,
+              fatigueCap: w.fatigue_threshold ?? 0.22,
+              fatiguePenalty: w.fatigue_error_penalty ?? 0.40,
+              tiers: w.tiers
+            };
+          }
+          if (Object.keys(mapped).length) {
+            workflows = mapped;
+            currentKey = Object.keys(mapped)[0];
+            state = structuredClone(workflows[currentKey]);
           }
         }
-      } catch (_) {}
-      loadWorkflowObj(catalog[defaultKey], `Ready: ${Object.keys(catalog).length} built-in use cases (${defaultKey})`);
+      } catch (_) { /* keep fallback presets */ }
     }
-    initCatalog();
+
+    function populateWorkflowSelect() {
+      const sel = document.getElementById("workflow-select");
+      sel.innerHTML = Object.entries(workflows)
+        .map(([k, v]) => `<option value="${k}">${v.name}</option>`)
+        .join("");
+      sel.value = currentKey;
+      sel.addEventListener("change", () => {
+        currentKey = sel.value;
+        state = structuredClone(workflows[currentKey]);
+        receipts = { L0: null, L1: null, L2: null, L3: null };
+        origins = Object.fromEntries(TIERS.map(t => [t, "PRESET"]));
+        syncInputsFromState();
+        document.getElementById("receipt-status").textContent = "Origin: PRESET — loaded preset.";
+        calc();
+      });
+    }
+
+    document.getElementById("receipt-file").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      const tier = document.getElementById("receipt-tier").value;
+      if (!file) return;
+      try {
+        const doc = JSON.parse(await file.text());
+        const warns = validateReceipt(doc);
+        receipts[tier] = doc;
+        const row = state.tiers[tier];
+        row.succPct = Number(((doc.success_rate ?? 0) * 100).toFixed(2));
+        row.errPct = Number((doc.observed_error_rate * 100).toFixed(3));
+        row.hitlPerTask = Number((doc.approval_prompt_count / doc.run_count).toFixed(4));
+        row.canaryPct = Number((doc.canary_pass_rate * 100).toFixed(2));
+        row.p95s = Number(doc.latency_seconds.p95);
+        if (typeof doc.unit_compute_cost_usd === "number") row.tokenCost = doc.unit_compute_cost_usd;
+        origins[tier] = "RECEIPT";
+        document.getElementById("receipt-status").textContent =
+          `${tier} RECEIPT loaded (${doc.workflow_id}, n=${doc.run_count}, sha=${doc.commit_sha || "none"})` +
+          (warns.length ? ` | Flags: ${warns.join(", ")}` : "");
+        calc();
+      } catch (err) {
+        document.getElementById("receipt-status").textContent = `Receipt rejected: ${err.message}`;
+      }
+    });
+
+    document.getElementById("clear-receipts").addEventListener("click", () => {
+      state = structuredClone(workflows[currentKey]);
+      receipts = { L0: null, L1: null, L2: null, L3: null };
+      origins = Object.fromEntries(TIERS.map(t => [t, "PRESET"]));
+      syncInputsFromState();
+      document.getElementById("receipt-status").textContent = "Origin: PRESET — reset to workflow defaults.";
+      calc();
+    });
+
+    document.getElementById("export-json").addEventListener("click", () => {
+      const payload = { workflow_key: currentKey, origins, receipts_meta: receipts, state };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${currentKey}_roi_audit.json`;
+      a.click();
+    });
+
+    ["monthly-tasks", "amort-months", "business-value", "incident-loss", "reviewer-rate", "hitl-mins", "fatigue-cap", "fatigue-penalty"]
+      .forEach(id => document.getElementById(id).addEventListener("change", calc));
+
+    (async () => {
+      await loadWorkflowsJson();
+      populateWorkflowSelect();
+      syncInputsFromState();
+      calc();
+    })();
   </script>
 </body>
 </html>
